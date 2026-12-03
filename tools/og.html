@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:'Press Start 2P';src:url('../assets/fonts/press-start-2p-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'VT323';src:url('../assets/fonts/vt323-latin-400-normal.woff2') format('woff2')}
+html,body{margin:0;background:#000}
+</style>
+<!-- 1200x630 share card, SVG -> PNG via tools/render-og.mjs (kaaroShare style: SVG source, rasterised in headless Chrome) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect y="3" width="4" height="1" fill="#000" opacity=".4"/></pattern>
+    <radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".75"/></radialGradient>
+    <filter id="glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1200" height="630" fill="#000"/>
+  <rect x="24" y="24" width="1152" height="582" rx="28" fill="none" stroke="#3a3a14" stroke-width="2"/>
+  <text x="600" y="96" text-anchor="middle" font-family="'Press Start 2P'" font-size="20" fill="#ffaa00" letter-spacing="3">KARTIK ARORA PRESENTS</text>
+  <g filter="url(#glow)" font-family="'Press Start 2P'" font-size="170" text-anchor="middle">
+    <text x="600" y="320"><tspan fill="#ff6600">KAA</tspan><tspan fill="#ffaa00">RO</tspan></text>
+  </g>
+  <text x="600" y="385" text-anchor="middle" font-family="'Press Start 2P'" font-size="22" fill="#ccccaa" letter-spacing="4">A WORKSHOP, AS AN ARCADE.</text>
+  <text x="600" y="470" text-anchor="middle" font-family="'Press Start 2P'" font-size="34" fill="#00ff88" letter-spacing="4" filter="url(#glow)">INSERT COIN</text>
+  <text x="600" y="565" text-anchor="middle" font-family="VT323" font-size="34" fill="#7d8a76">96 games · 4 series · karx.github.io/kaaro</text>
+  <rect width="1200" height="630" fill="url(#scan)"/>
+  <rect width="1200" height="630" fill="url(#vig)"/>
+</svg>

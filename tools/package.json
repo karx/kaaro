@@ -1,0 +1,7 @@
+{
+  "name": "kaaro-tools",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only helpers (tests, OG render). The site itself has no build step and no dependencies.",
+  "devDependencies": { "axe-core": "^4.10.0", "playwright-core": "^1.50.0" }
+}

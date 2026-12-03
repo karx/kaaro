@@ -1,0 +1,38 @@
+/*
+ * kaaro tokens.
+ * Colour: kaaro "Register A" (karx/kaaroClaudeSessions experience/design-tokens.mjs), same values
+ * as karx/kaaroTaken styles/tokens.css. Colour is grammar, one meaning per hue:
+ *   orange = interactive, amber = labels, yellow = data, cyan = focus/selected,
+ *   green = live / NOW PLAYING, red = broken / OUT OF ORDER.
+ * Type: Press Start 2P (display / labels) and VT323 (body), both SIL OFL, self-hosted.
+ */
+@font-face { font-family: 'Press Start 2P'; src: url('../assets/fonts/press-start-2p-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'VT323'; src: url('../assets/fonts/vt323-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+
+:root {
+  --k-bg: #000000;
+  --k-panel: #080800;
+  --k-card: #101008;
+  --k-border: #1e1e00;
+  --k-border-strong: #3a3a14;
+  --k-accent: #ff6600;
+  --k-accent-ink: #000000;
+  --k-accent-tint: rgba(255, 102, 0, 0.12);
+  --k-label: #ffaa00;
+  --k-data: #e8e000;
+  --k-select: #00cccc;
+  --k-geo: #00ff88;
+  --k-dim: #445544;
+  --k-dim-text: #7d8a76;
+  --k-body: #ccccaa;
+  --k-err: #ff5555;
+
+  --k-px: 'Press Start 2P', 'Courier New', ui-monospace, monospace;
+  --k-term: 'VT323', 'Courier New', ui-monospace, monospace;
+  --k-s1: 4px; --k-s2: 8px; --k-s3: 12px; --k-s4: 16px; --k-s5: 20px; --k-s6: 24px; --k-s8: 32px; --k-s10: 40px; --k-s12: 48px; --k-s16: 64px;
+  --k-tap: 44px;
+  --k-max: 1240px;
+  --k-fast: 150ms;
+  --k-ease: steps(4, end);
+  color-scheme: dark;
+}
