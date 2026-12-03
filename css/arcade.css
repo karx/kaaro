@@ -1,5 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
-html { background: #000; scroll-behavior: smooth; scroll-padding-top: 56px; }
+html { background: #000; scroll-behavior: smooth; scroll-padding-top: 72px; }
 body { margin: 0; background: var(--k-bg); color: var(--k-body); font-family: var(--k-term); font-size: 22px; line-height: 1.25; -webkit-text-size-adjust: 100%; overflow-x: hidden; }
 a { color: var(--k-accent); text-underline-offset: 3px; }
 a:hover { color: var(--k-label); }
@@ -154,6 +154,9 @@ kbd { font-family: var(--k-px); font-size: 10px; border: 1px solid var(--k-borde
   .search input { width: 150px; }
   .hud { gap: 6px 12px; font-size: 10px; }
   .keys { display: none; }
+  .hud-item:first-child { display: none; }
+  .hud { justify-content: space-between; }
+  html { scroll-padding-top: 64px; }
 }
 
 /* ── reduced motion: no flicker, no roll, no blink, no hover bounce; scanlines dimmed and static ── */
