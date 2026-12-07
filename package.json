@@ -3,5 +3,5 @@
   "private": true,
   "type": "module",
   "description": "kaaro arcade landing page. Static site, no dependencies; dev tools live in tools/.",
-  "scripts": { "test": "node --test tests/*.test.mjs", "data": "node tools/build-data.mjs" }
+  "scripts": { "test": "node --test tests/*.test.mjs", "facts": "node tools/refresh-facts.mjs" }
 }

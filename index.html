@@ -3,23 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>kaaro — game select</title>
-<meta name="description" content="Kartik Arora's workshop as an arcade: web experiences, products, tools and experiments, with the sequels in between. Pick a game.">
+<title>kaaro — pick a cabinet</title>
+<meta name="description" content="Kartik Arora's workshop as an arcade: six cabinets of web toys, agent tools, streams, machines, notes and hackathons. Built with nothing but the web platform.">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
+<meta name="view-transition" content="same-origin">
 <link rel="canonical" href="https://karx.github.io/kaaro/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="kaaro">
-<meta property="og:title" content="kaaro — game select">
-<meta property="og:description" content="Kartik Arora's workshop as an arcade. Insert coin, pick a game, play the sequels.">
+<meta property="og:title" content="kaaro — pick a cabinet">
+<meta property="og:description" content="Kartik Arora's workshop as an arcade. Six cabinets, one browser, no framework.">
 <meta property="og:url" content="https://karx.github.io/kaaro/">
 <meta property="og:image" content="https://karx.github.io/kaaro/assets/og/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="KAARO: a CRT game-select screen. Insert coin.">
+<meta property="og:image:alt" content="KAARO, a workshop as an arcade: a CRT title screen reading INSERT COIN. 6 cabinets, 55 cartridges.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="kaaro — game select">
-<meta name="twitter:description" content="Kartik Arora's workshop as an arcade. Insert coin, pick a game, play the sequels.">
+<meta name="twitter:title" content="kaaro — pick a cabinet">
+<meta name="twitter:description" content="Kartik Arora's workshop as an arcade. Six cabinets, one browser, no framework.">
 <meta name="twitter:image" content="https://karx.github.io/kaaro/assets/og/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -29,53 +30,95 @@
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
-<a class="skip" href="#library">Skip to the game library</a>
+<a class="skip" href="#cabinets">Skip to the cabinets</a>
 
 <div class="crt" aria-hidden="true"><i class="crt-scan"></i><i class="crt-roll"></i><i class="crt-vig"></i><i class="crt-frame"></i></div>
 
 <header class="hud" role="banner">
-  <span class="hud-item"><b class="lab">1UP</b> KAARO</span>
+  <a class="hud-item hud-home" href="#attract"><b class="lab">1UP</b> KAARO</a>
+  <nav class="hud-nav" aria-label="Sections">
+    <a href="#featured">HI-SCORES</a><a href="#cabinets">CABINETS</a><a href="#savefile">SAVE FILE</a><a href="#player1">PLAYER 1</a>
+  </nav>
   <span class="hud-item hud-hi"><b class="lab">HI-SCORE</b> <span id="hi">------</span></span>
-  <span class="hud-item"><b class="lab">CREDIT</b> <span id="credit">00</span></span>
-  <button type="button" class="btn btn-sm" id="sound">SOUND: <span id="sound-state">OFF</span></button>
+  <button type="button" class="btn btn-sm" id="sound" aria-pressed="false">SOUND: <span id="sound-state">OFF</span></button>
+  <button type="button" class="btn btn-sm" id="help-btn" popovertarget="help" aria-label="How to play">?</button>
+  <i class="hud-progress" aria-hidden="true"></i>
 </header>
 
 <main id="main">
   <section class="attract" id="attract" aria-labelledby="title">
-    <p class="kicker lab">KARTIK ARORA PRESENTS</p>
-    <h1 id="title" class="logo"><span class="logo-a">KAA</span><span class="logo-b">RO</span></h1>
-    <p class="tagline">A WORKSHOP, AS AN ARCADE.</p>
-    <p class="attract-line" id="attract-line">SELECT YOUR GAME</p>
-    <p class="insert blink" id="insert-label" aria-hidden="true">INSERT COIN</p>
-    <div class="cta">
-      <button type="button" class="btn" id="coin">INSERT COIN</button>
-      <button type="button" class="btn btn-primary" id="start">PRESS START</button>
+    <canvas class="ant" id="ant" aria-hidden="true"></canvas>
+    <div class="attract-inner">
+      <p class="kicker lab">KARTIK ARORA PRESENTS</p>
+      <h1 id="title" class="logo"><span class="logo-a">KAA</span><span class="logo-b">RO</span></h1>
+      <p class="tagline">A WORKSHOP, AS AN ARCADE.</p>
+      <p class="attract-line" id="attract-line" aria-live="off">SELECT YOUR CABINET</p>
+      <p class="insert blink" id="insert-label" aria-hidden="true">INSERT COIN</p>
+      <div class="cta">
+        <button type="button" class="btn" id="coin">INSERT COIN</button>
+        <button type="button" class="btn btn-primary" id="start">PRESS START</button>
+      </div>
+      <p class="keys" id="keys-hint"><kbd aria-label="arrow keys">&lt; ^ v &gt;</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>ENTER</kbd> open · <kbd>/</kbd> find · <kbd>R</kbd> random · <kbd>?</kbd> help</p>
+      <dl class="stats" aria-label="Arcade totals">
+        <div><dt>CABINETS</dt><dd id="st-cabinets">--</dd></div>
+        <div><dt>CARTRIDGES</dt><dd id="st-cards">--</dd></div>
+        <div><dt>PROJECTS</dt><dd id="st-projects">--</dd></div>
+        <div><dt>NOW PLAYING</dt><dd id="st-active">--</dd></div>
+      </dl>
+      <p class="ant-note" aria-hidden="true">BACKGROUND: A LANGTON'S ANT, STEP <span id="ant-step">0</span></p>
     </div>
-    <p class="keys" id="keys-hint"><kbd aria-label="arrow keys">&lt; ^ v &gt;</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>ENTER</kbd> open · <kbd>ESC</kbd> back · swipe on touch</p>
-    <dl class="stats" aria-label="Arcade totals">
-      <div><dt>GAMES</dt><dd id="st-games">--</dd></div>
-      <div><dt>SERIES</dt><dd id="st-series">--</dd></div>
-      <div><dt>NOW PLAYING</dt><dd id="st-active">--</dd></div>
-      <div><dt>OUT OF ORDER</dt><dd id="st-broken">--</dd></div>
-    </dl>
   </section>
 
-  <section class="band" id="featured" aria-labelledby="h-featured">
-    <h2 id="h-featured" class="band-title"><span class="dot live" aria-hidden="true"></span>NOW PLAYING</h2>
-    <p class="band-sub">Active, and live right now.</p>
-    <ul class="scroller" id="featured-list" data-nav aria-label="Featured games"></ul>
+  <section class="band reveal" id="featured" aria-labelledby="h-featured">
+    <h2 id="h-featured" class="band-title"><span class="dot live" aria-hidden="true"></span>HI-SCORES</h2>
+    <p class="band-sub">Six to start with. Each one Kartik called a favorite.</p>
+    <ol class="grid grid-feat" id="featured-list" data-nav aria-label="Featured cartridges"></ol>
   </section>
 
-  <section class="band" id="library" aria-labelledby="h-library">
-    <h2 id="h-library" class="band-title">GAME LIBRARY</h2>
-    <div class="controls">
-      <div class="genres" role="group" aria-label="Genre filter" id="genres"></div>
-      <label class="search"><span class="lab">FIND</span> <input type="search" id="q" placeholder="TYPE A TITLE" autocomplete="off" spellcheck="false" aria-label="Search games by title"></label>
-      <label class="toggle"><input type="checkbox" id="forks"> <span>SHOW FORKS</span></label>
+  <section class="band reveal" id="cabinets" aria-labelledby="h-cabinets">
+    <h2 id="h-cabinets" class="band-title">PICK A CABINET</h2>
+    <p class="band-sub">Six machines, sorted by what the work is. Era and status are filters inside.</p>
+    <ul class="cabs" id="cab-list" data-nav aria-label="Cabinets"></ul>
+
+    <div class="shelf" id="shelf" aria-labelledby="shelf-title" tabindex="-1">
+      <div class="shelf-head">
+        <h3 id="shelf-title" class="shelf-title">ALL CABINETS</h3>
+        <p id="shelf-blurb" class="shelf-blurb">Every cartridge on every shelf.</p>
+      </div>
+      <div class="controls">
+        <label class="search"><span class="lab">FIND</span> <input type="search" id="q" placeholder="TYPE A TITLE OR A WORD" autocomplete="off" spellcheck="false" aria-label="Search cartridges by title or description"></label>
+        <fieldset class="chips" id="f-status"><legend class="lab">STATUS</legend></fieldset>
+        <fieldset class="chips" id="f-era"><legend class="lab">ERA</legend></fieldset>
+      </div>
+      <p class="count" id="count" role="status" aria-live="polite"></p>
+      <ul class="grid" id="grid" data-nav aria-label="Cartridges"></ul>
     </div>
-    <p class="count" id="count" role="status" aria-live="polite"></p>
-    <ul class="grid" id="grid" data-nav aria-label="All games"></ul>
-    <noscript><p class="noscript">This arcade needs JavaScript. Everything here is also at <a href="https://github.com/karx">github.com/karx</a>.</p></noscript>
+  </section>
+
+  <section class="band reveal" id="savefile" aria-labelledby="h-savefile">
+    <h2 id="h-savefile" class="band-title">SAVE FILE</h2>
+    <p class="band-sub">Every project on the shelves, by the year it was started. Green is still running.</p>
+    <ol class="years" id="years" data-nav aria-label="Projects by year"></ol>
+  </section>
+
+  <section class="band reveal" id="player1" aria-labelledby="h-player1">
+    <h2 id="h-player1" class="band-title">PLAYER 1</h2>
+    <div class="p1">
+      <div class="p1-card">
+        <p class="p1-name">KARTIK ARORA <span class="numeral">(KAARO)</span></p>
+        <p class="p1-bio">Builds web toys, tools for working with agents, and connected devices. Ran Akriya Technologies, an IoT venture. Produced a PUBG Mobile series for Gaming Stars from the guy-in-the-chair seat. Plays Age of Empires, studies poker, and thinks Indian mythology is super cool.</p>
+        <dl class="p1-stats">
+          <div><dt>CLASS</dt><dd>MAKER</dd></div>
+          <div><dt>MAIN WEAPON</dt><dd>THE BROWSER</dd></div>
+          <div><dt>TAUNT</dt><dd>14</dd></div>
+        </dl>
+      </div>
+      <div class="powers" aria-labelledby="h-powers">
+        <h3 id="h-powers" class="lab">YOUR BROWSER'S POWER-UPS</h3>
+        <p class="powers-sub">This page uses these, live, with fallbacks. Checked on your machine just now.</p>
+        <ul class="power-list" id="powers"></ul>
+      </div>
+    </div>
   </section>
 
   <section class="band credits" id="credits" aria-labelledby="h-credits">
@@ -85,6 +128,7 @@
       <div><dt>FIND ME</dt><dd><a href="https://github.com/karx">github.com/karx</a></dd></div>
       <div><dt>OLD HOME</dt><dd><a href="https://akriya.co.in/">akriya.co.in</a></dd></div>
       <div><dt>ABOUT THIS PAGE</dt><dd>Static HTML, CSS and vanilla JS. No trackers, no cookies, nothing stored. <a href="https://github.com/karx/kaaro">Source</a>.</dd></div>
+      <div><dt>THE ATTIC</dt><dd><button type="button" class="linkish" popovertarget="attic" id="attic-btn">Retired cartridges</button></dd></div>
     </dl>
   </section>
 </main>
@@ -93,11 +137,30 @@
   <p>© Kartik Arora · <span class="lab">GAME OVER?</span> <a href="#attract">CONTINUE</a> · <span id="gen"></span></p>
 </footer>
 
+<div id="help" popover class="pop" aria-labelledby="help-h">
+  <h2 id="help-h" class="lab">HOW TO PLAY</h2>
+  <ul class="help-list">
+    <li><kbd>ARROWS</kbd> or <kbd>WASD</kbd> move the cursor</li>
+    <li><kbd>ENTER</kbd> opens a cartridge, <kbd>ESC</kbd> backs out</li>
+    <li><kbd>/</kbd> jumps to FIND, <kbd>R</kbd> picks a random cartridge</li>
+    <li>Every cartridge has its own link. Share the URL.</li>
+    <li>Sound is off until you turn it on. Nothing is stored.</li>
+  </ul>
+  <button type="button" class="btn btn-sm" popovertarget="help" popovertargetaction="hide">GOT IT</button>
+</div>
+
+<div id="attic" popover class="pop pop-wide" aria-labelledby="attic-h">
+  <h2 id="attic-h" class="lab">THE ATTIC</h2>
+  <p class="pop-sub">Retired cartridges. Kept for honesty, not for play.</p>
+  <ul class="attic-list" id="attic-list"></ul>
+  <button type="button" class="btn btn-sm" popovertarget="attic" popovertargetaction="hide">CLOSE</button>
+</div>
+
 <dialog id="detail" class="detail" aria-labelledby="d-title">
   <div class="d-screen">
     <div class="d-bar">
       <span class="lab" id="d-pos">GAME 1/1</span>
-      <span class="d-badge series" id="d-series" hidden>SERIES</span>
+      <span class="d-badge series" id="d-bundle" hidden>BUNDLE</span>
       <button type="button" class="btn btn-sm" id="d-close">ESC · BACK</button>
     </div>
     <div class="d-title">
@@ -105,21 +168,24 @@
       <div>
         <h3 id="d-title"><span id="d-name"></span> <span id="d-num" class="numeral"></span></h3>
         <p id="d-sub" class="sub" hidden></p>
-        <p class="badges"><span class="d-badge" id="d-status"></span> <span class="d-badge muted" id="d-genre"></span> <span class="d-badge muted" id="d-fork" hidden>FORK</span></p>
+        <p class="badges"><span class="d-badge" id="d-status"></span> <span class="d-badge muted" id="d-cab"></span> <span class="d-badge story" id="d-story" hidden>STORY · PRIVATE REPO</span></p>
       </div>
     </div>
     <p class="manual" id="d-desc"></p>
     <dl class="score" id="d-score"></dl>
     <div class="d-actions" id="d-actions"></div>
-    <section id="d-sequels-wrap" hidden aria-labelledby="d-seq-h">
-      <h4 id="d-seq-h" class="lab">SEQUELS</h4>
-      <ol class="sequels" id="d-sequels"></ol>
+    <section id="d-members-wrap" hidden aria-labelledby="d-mem-h">
+      <h4 id="d-mem-h" class="lab">IN THIS BUNDLE</h4>
+      <ol class="sequels" id="d-members"></ol>
+      <ul class="mentions" id="d-mentions"></ul>
     </section>
     <div class="d-nav">
       <button type="button" class="btn btn-sm" id="d-prev">◀ PREV</button>
+      <button type="button" class="btn btn-sm" id="d-share">COPY LINK</button>
       <button type="button" class="btn btn-sm" id="d-next">NEXT ▶</button>
     </div>
   </div>
 </dialog>
+<noscript><p class="noscript">This arcade needs JavaScript. Everything here is also at <a href="https://github.com/karx">github.com/karx</a>.</p></noscript>
 </body>
 </html>
