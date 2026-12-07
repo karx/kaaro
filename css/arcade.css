@@ -291,6 +291,18 @@ body:has(dialog[open]) .crt-roll, body:has(:popover-open) .crt-roll { animation-
   @keyframes slide-r { from { transform: translateX(-32px); opacity: 0; } }
 }
 
+
+/* copyable install line (npx …). Lives beside the cartridge, never nested inside the tile button. */
+.cart-wrap { display: flex; flex-direction: column; height: 100%; }
+.cart-wrap .cart { flex: 1; }
+.install-wrap { margin-top: 16px; }
+.install-line { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: 100%; min-height: 36px; margin-top: 8px; padding: 6px 10px; text-align: left; background: #000; color: var(--k-data); border: 1px dashed var(--k-border-strong); font: inherit; cursor: pointer; border-radius: 0; }
+.cart-wrap > .install-line { margin-top: 0; border-top: 0; }
+.install-line:hover, .install-line:focus-visible { border-color: var(--k-select); color: var(--k-data); }
+.install-line code { font-family: var(--k-term); font-size: 20px; color: var(--k-data); }
+.install-status { font-family: var(--k-px); font-size: 8px; letter-spacing: .08em; color: var(--k-geo); min-height: 1em; }
+#d-install { margin-top: 16px; }
+
 @media (max-width: 560px) {
   body { font-size: 20px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }

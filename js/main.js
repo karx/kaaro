@@ -80,6 +80,23 @@ function icon(name, cls = 'icon') {
   fillIcon(svg, name); return svg;
 }
 
+
+/** A published install line (e.g. `npx kaaro-sessions`), copyable. Never invent these: only render p.install from the catalog. */
+function copyInstall(cmd, { compact } = {}) {
+  const status = h('span', { class: 'install-status', 'aria-live': 'polite' }, '');
+  const btn = h('button', {
+    type: 'button', class: 'install-line',
+    onclick: async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      try { await navigator.clipboard.writeText(cmd); status.textContent = 'COPIED'; }
+      catch { status.textContent = 'COPY FAILED'; }
+      bleep(1320, 60);
+      setTimeout(() => { status.textContent = ''; }, 1600);
+    },
+  }, h('span', { class: 'lab' }, 'INSTALL'), h('code', {}, cmd), status);
+  return compact ? btn : h('div', { class: 'install-wrap' }, btn);
+}
+
 // ── cartridge tiles ──────────────────────────────────────────────────
 function cartButton(card, { i = 0, ctx, rank = 0, title } = {}) {
   const m = card.members[i];
@@ -101,7 +118,9 @@ function cartButton(card, { i = 0, ctx, rank = 0, title } = {}) {
 // featured: HI-SCORES (public projects only, curated order)
 const fl = $('#featured-list');
 const featCtx = featured.map((f) => f.card);
-featured.forEach((f, k) => fl.append(h('li', {}, cartButton(f.card, { i: f.index, ctx: () => featCtx, rank: k + 1, title: f.project.name }))));
+featured.forEach((f, k) => fl.append(h('li', { class: 'cart-wrap' },
+  cartButton(f.card, { i: f.index, ctx: () => featCtx, rank: k + 1, title: f.project.name }),
+  f.project.install ? copyInstall(f.project.install, { compact: true }) : null)));
 
 // ── cabinets ─────────────────────────────────────────────────────────
 const state = { cab: 'all', status: 'all', era: 'all', q: '' };
@@ -143,7 +162,10 @@ function renderShelf(animate) {
     if (!c) visible = [...visible.filter((k) => !k.private), ...visible.filter((k) => k.private)];
     const grid = $('#grid'); grid.replaceChildren();
     if (!visible.length) grid.append(h('li', { class: 'empty' }, 'NO CARTRIDGES MATCH. TRY ANOTHER ERA.'));
-    for (const k of visible) grid.append(h('li', { class: 'cart-wrap' }, cartButton(k, { ctx: () => visible })));
+    for (const k of visible) {
+      const inst = k.kind === 'project' ? k.members[0].install : '';
+      grid.append(h('li', { class: 'cart-wrap' }, cartButton(k, { ctx: () => visible }), inst ? copyInstall(inst, { compact: true }) : null));
+    }
     setRoving(grid);
     const n = visible.reduce((s, k) => s + k.members.length, 0);
     $('#count').textContent = `${visible.length} cartridge${visible.length === 1 ? '' : 's'} · ${n} project${n === 1 ? '' : 's'}`;
@@ -291,6 +313,10 @@ function renderDetail() {
   if (p.repo) act.append(h('a', { class: 'btn', href: p.repo, target: '_blank', rel: 'noopener', 'aria-label': `Source code for ${p.name} (opens GitHub in a new tab)` }, 'SOURCE'));
   else if (p.private) act.append(h('span', { class: 'd-note' }, 'THE SOURCE IS PRIVATE.', h('br'), 'THE STORY ISN\'T.'));
   else act.append(h('span', { class: 'd-note' }, 'NO PUBLIC SOURCE'));
+  let inst = $('#d-install');
+  if (!inst) { inst = h('div', { id: 'd-install' }); act.after(inst); }
+  inst.replaceChildren();
+  if (p.install) inst.append(copyInstall(p.install));
   const wrap = $('#d-members-wrap'); wrap.hidden = !isBundle;
   const ol = $('#d-members'); ol.replaceChildren();
   if (isBundle) card.members.forEach((m, k) => ol.append(h('li', {}, h('button', { type: 'button', class: 'seq', 'aria-current': String(k === i), onclick: () => { cur.i = k; renderDetail(); bleep(660, 50); setHash(`#/game/${m.id}`); $('#d-members [aria-current="true"]').focus(); } },

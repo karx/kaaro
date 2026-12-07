@@ -18,7 +18,7 @@ Kartik Arora's public homepage: a CRT arcade. One page (`index.html`), plain ES 
 9. Sound is off by default and only turns on from the SOUND toggle.
 
 ## Layout
-- `data/kaaro.json` the one data file. Curation fields are hand-edited; fact fields are refreshed by `node tools/refresh-facts.mjs <inventory.json>`.
+- `data/kaaro.json` the one data file. Curation fields are hand-edited (`shelf`, `cabinet`, `bundle`, `manual`, `featured`, optional `install`, optional `pinFacts`); fact fields are refreshed by `node tools/refresh-facts.mjs <inventory.json>`. `pinFacts` means leave that project's facts alone (used when the live link was curated by hand).
 - `js/catalog.js` pure shelf/bundle/filter/timeline logic (shared by page and tests). `js/main.js` the page.
 - `tests/catalog.test.mjs` unit tests + curation rules, `tests/smoke.mjs` Playwright + axe.
 

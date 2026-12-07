@@ -102,3 +102,21 @@ test('timeline covers every on-shelf project once', () => {
   assert.equal(t.reduce((n, y) => n + y.projects.length, 0), S.onShelf.length);
   assert.equal(t[t.length - 1].year, 'UNDATED');
 });
+
+test('kaaroSessions is live on GitHub Pages, with the published npx line', () => {
+  const p = byName.get('kaaroSessions');
+  assert.equal(p.status, 'active');
+  assert.equal(p.link, 'https://karx.github.io/kaaroSessions/');
+  assert.equal(p.deadLink, '');
+  assert.equal(p.install, 'npx kaaro-sessions');
+  assert.equal(p.pinFacts, true);
+  assert.match(p.manual, /Calm Groove preset for sounds/);
+  assert.equal(p.featured, 5);
+});
+
+test('pinning kaaroSessions does not clear other OUT OF ORDER shelves', () => {
+  for (const n of ['DAW-lotus-temple', 'gratification-machines', 'kaaroBrain']) {
+    assert.equal(byName.get(n).status, 'broken', n);
+    assert.ok(!byName.get(n).link, n);
+  }
+});

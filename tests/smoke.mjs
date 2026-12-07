@@ -127,6 +127,16 @@ for (const vp of [
   check(/COPIED|FAILED/.test(await page.locator('#d-share').innerText()), 'COPY LINK responds');
   await close();
   await open('kaaroSessions');
+  check((await page.locator('#d-status').innerText()) === 'NOW PLAYING', 'kaaroSessions is live (NOW PLAYING), not OUT OF ORDER');
+  const sess = await page.$$eval('#d-actions a', (as) => as.map((a) => ({ t: a.textContent, href: a.href })));
+  check(sess.some((l) => l.t === 'PLAY' && l.href === 'https://karx.github.io/kaaroSessions/'), `PLAY uses the GitHub Pages URL (${JSON.stringify(sess)})`);
+  check((await page.locator('#d-install .install-line code').innerText()) === 'npx kaaro-sessions', 'title screen shows the published npx line');
+  check((await page.locator('#d-desc').innerText()).includes('Calm Groove'), 'manual mentions the Calm Groove preset');
+  await page.click('#d-install .install-line'); await page.waitForTimeout(200);
+  check(/COPIED|FAILED/.test(await page.locator('#d-install .install-status').innerText()), 'install line is copyable');
+  await close();
+  check(await page.locator('#featured-list .cart-wrap', { hasText: 'kaaroSessions' }).locator('.install-line code').innerText().then((t) => t === 'npx kaaro-sessions').catch(() => false), 'featured card shows the npx line');
+  await open('kaaroBrain');
   check((await page.locator('#d-status').innerText()) === 'OUT OF ORDER', 'broken → OUT OF ORDER');
   check((await page.locator('#d-actions a', { hasText: 'PLAY' }).count()) === 0, 'broken game has no PLAY link');
   await close();

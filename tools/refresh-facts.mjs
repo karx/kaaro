@@ -18,6 +18,8 @@ let changed = 0; const unknown = [];
 for (const p of data.projects) {
   const i = byName.get(p.name);
   if (!i) { unknown.push(p.name); continue; }
+  // pinFacts: Kartik curated the live link / status (e.g. a Pages URL the inventory still flags via a dead custom-domain redirect). Leave fact fields alone.
+  if (p.pinFacts) { console.log(`${p.name}: facts pinned, skipped`); continue; }
   const status = ['active', 'dormant', 'broken'].includes(i.status) ? i.status : 'dormant';
   const live = i.live_url || '';
   const playable = !!live && status !== 'broken' && !NOT_PLAYABLE.has(String(i.live_http));
