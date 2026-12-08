@@ -120,3 +120,24 @@ test('pinning kaaroSessions does not clear other OUT OF ORDER shelves', () => {
     assert.ok(!byName.get(n).link, n);
   }
 });
+
+test('netlify.app links fill shown public projects that had no live link (2026-12-08)', () => {
+  const want = {
+    kaaroCatalogue: 'https://kaarocat.netlify.app/',
+    kaaroMarbles: 'https://kaaromarbles.netlify.app/',
+    'instaPrint-FE': 'https://instaprint.netlify.app/',
+  };
+  for (const [n, url] of Object.entries(want)) {
+    const p = byName.get(n);
+    assert.equal(p.link, url, n);
+    assert.equal(p.pinFacts, true, `${n} pinned so refresh-facts keeps the curated link`);
+    assert.ok(['cabinet', 'bundle'].includes(p.shelf) && !p.private, `${n} is shown and public`);
+  }
+});
+
+test('projects Kartik marked hidden, skipped or private get no new netlify.app link', () => {
+  for (const n of ['dlf-six-kiosk', 'wheel-panel', 'wheel-user', 'thehorseking_tour', 'dream-docs', 'kaaroBrain', 'IG-calculator', 'instagram-calculator']) {
+    const p = byName.get(n);
+    assert.equal(p.link, '', n);
+  }
+});
