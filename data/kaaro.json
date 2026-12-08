@@ -1066,9 +1066,10 @@
    "private": false,
    "fork": false,
    "repo": "https://github.com/karx/instaPrint-FE",
-   "link": "",
+   "link": "https://instaprint.netlify.app/",
    "linkKind": "play",
-   "deadLink": ""
+   "deadLink": "",
+   "pinFacts": true
   },
   {
    "id": "instawend",
@@ -1161,9 +1162,10 @@
    "private": false,
    "fork": false,
    "repo": "https://github.com/karx/kaaroCatalogue",
-   "link": "",
+   "link": "https://kaarocat.netlify.app/",
    "linkKind": "play",
-   "deadLink": ""
+   "deadLink": "",
+   "pinFacts": true
   },
   {
    "id": "kaaroclip",
@@ -1370,9 +1372,10 @@
    "private": false,
    "fork": false,
    "repo": "https://github.com/karx/kaaroMarbles",
-   "link": "",
+   "link": "https://kaaromarbles.netlify.app/",
    "linkKind": "play",
-   "deadLink": ""
+   "deadLink": "",
+   "pinFacts": true
   },
   {
    "id": "kaaromcp",
