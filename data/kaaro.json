@@ -1787,17 +1787,18 @@
    "cabinet": "play",
    "bundle": null,
    "manual": "A simple tool: if you dug straight down (digging to China), where would you end up?",
-   "status": "dormant",
+   "status": "active",
    "created": "2019-09-05",
-   "pushed": "2022-12-11",
+   "pushed": "2026-12-09",
    "stack": "JavaScript",
    "stars": 1,
    "private": false,
    "fork": false,
    "repo": "https://github.com/karx/opposite-entity",
-   "link": "",
+   "link": "https://karx.github.io/opposite-entity/",
    "linkKind": "play",
-   "deadLink": ""
+   "deadLink": "",
+   "pinFacts": true
   },
   {
    "id": "pubg-customroom-discord-bot",
