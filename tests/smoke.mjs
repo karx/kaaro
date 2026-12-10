@@ -12,7 +12,7 @@ const BASE = process.env.BASE || 'http://localhost:8777/';
 const SHOTS = process.env.SHOTS || '';
 const REDUCED = !!process.env.REDUCED;
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' });
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
 let failed = 0;
 const fail = (m) => { failed++; console.log('  FAIL', m); };
 const ok = (m) => console.log('  ok  ', m);

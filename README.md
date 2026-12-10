@@ -2,7 +2,7 @@
 
 Kartik Arora's homepage as a CRT arcade. Six cabinets, one browser, no framework.
 
-- Live preview: https://karx.github.io/kaaro/ (Pages serves `feat/v1` until v1 merges; this branch previews locally, below)
+- Live: https://karx.github.io/kaaro/
 - Static: HTML, CSS and vanilla ES modules. No framework, no build step, no trackers, no cookies, nothing stored.
 - Keys: arrows or WASD move, Enter opens, Esc backs out, `/` finds, `R` picks a random cartridge, `?` shows help. Swipe left/right on a title screen. Sound is off until you switch it on.
 - Every cabinet and cartridge has a link: `#/cabinet/<id>`, `#/game/<id>`.
@@ -44,14 +44,14 @@ All progressive: the page works without each one.
 
 ## Run it
 ```
-python3 -m http.server 8777    # any static server
+python3 -m http.server 8777    # any static server (`python` on Windows)
 ```
 Open http://localhost:8777/. (It needs a server because it `fetch`es `data/kaaro.json`.)
 
 ## Tests
 ```
 node --test tests/*.test.mjs                 # catalog logic + Kartik's curation rules
-cd tools && npm i && cd ..                   # dev-only: playwright-core + axe-core, needs Chrome
+cd tools && npm i && cd ..                   # dev-only: playwright-core + axe-core, needs Chrome (set CHROME=<path> if it is not found)
 node tests/smoke.mjs                         # desktop + mobile: flow, keys, deep links, axe = 0
 REDUCED=1 node tests/smoke.mjs               # same with prefers-reduced-motion
 SHOTS=/tmp/shots LIVECHECK=1 node tests/smoke.mjs   # screenshots, and GET every PLAY/READ url
