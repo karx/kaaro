@@ -135,6 +135,14 @@ test('netlify.app links fill shown public projects that had no live link (2026-1
   }
 });
 
+test('opposite-entity is live on GitHub Pages', () => {
+  const p = byName.get('opposite-entity');
+  assert.equal(p.status, 'active');
+  assert.equal(p.link, 'https://karx.github.io/opposite-entity/');
+  assert.equal(p.pinFacts, true, 'pinned so refresh-facts keeps the curated link');
+  assert.ok(p.shelf === 'cabinet' && !p.private, 'shown and public');
+});
+
 test('projects Kartik marked hidden, skipped or private get no new netlify.app link', () => {
   for (const n of ['dlf-six-kiosk', 'wheel-panel', 'wheel-user', 'thehorseking_tour', 'dream-docs', 'kaaroBrain', 'IG-calculator', 'instagram-calculator']) {
     const p = byName.get(n);
