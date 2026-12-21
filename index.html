@@ -39,6 +39,7 @@
   <nav class="hud-nav" aria-label="Sections">
     <a href="#featured">HI-SCORES</a><a href="#cabinets">CABINETS</a><a href="#savefile">SAVE FILE</a><a href="#player1">PLAYER 1</a>
   </nav>
+  <span class="hud-item hud-p2" id="p2-badge" hidden role="status" aria-live="polite">PLAYER 2 CONNECTED</span>
   <span class="hud-item hud-hi"><b class="lab">HI-SCORE</b> <span id="hi">------</span></span>
   <button type="button" class="btn btn-sm" id="sound" aria-pressed="false">SOUND: <span id="sound-state">OFF</span></button>
   <button type="button" class="btn btn-sm" id="help-btn" popovertarget="help" aria-label="How to play">?</button>
@@ -47,7 +48,7 @@
 
 <main id="main">
   <section class="attract" id="attract" aria-labelledby="title">
-    <canvas class="ant" id="ant" aria-hidden="true"></canvas>
+    <canvas class="ant" id="ant" tabindex="0" role="img" aria-label="Interactive Langton's ant simulation. Click or tap the hero to drop an ant; when focused, use arrow keys or WASD to steer."></canvas>
     <div class="attract-inner">
       <p class="kicker lab">KARTIK ARORA PRESENTS</p>
       <h1 id="title" class="logo"><span class="logo-a">KAA</span><span class="logo-b">RO</span></h1>
@@ -65,7 +66,14 @@
         <div><dt>PROJECTS</dt><dd id="st-projects">--</dd></div>
         <div><dt>NOW PLAYING</dt><dd id="st-active">--</dd></div>
       </dl>
-      <p class="ant-note" aria-hidden="true">BACKGROUND: A LANGTON'S ANT, STEP <span id="ant-step">0</span></p>
+      <div class="ant-hud" role="group" aria-label="Attract ant controls">
+        <span class="ant-meta"><span id="ant-engine">CANVAS 2D</span> · ANTS <span id="ant-count">01</span> · STEP <span id="ant-step">00000</span></span>
+        <div class="ant-btns">
+          <button type="button" class="btn btn-xs" id="ant-insert">INSERT ANT</button>
+          <button type="button" class="btn btn-xs" id="ant-mode" aria-pressed="false">MODE: SQUARE</button>
+          <button type="button" class="btn btn-xs" id="ant-reset">RESET</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -125,8 +133,6 @@
     <h2 id="h-credits" class="band-title">CREDITS</h2>
     <dl class="credit-roll">
       <div><dt>DESIGN, CODE, CHAOS</dt><dd>Kartik Arora (kaaro)</dd></div>
-      <div><dt>FIND ME</dt><dd><a href="https://github.com/karx">github.com/karx</a></dd></div>
-      <div><dt>OLD HOME</dt><dd><a href="https://akriya.co.in/">akriya.co.in</a></dd></div>
       <div><dt>ABOUT THIS PAGE</dt><dd>Static HTML, CSS and vanilla JS. No trackers, no cookies, nothing stored. <a href="https://github.com/karx/kaaro">Source</a>.</dd></div>
       <div><dt>THE ATTIC</dt><dd><button type="button" class="linkish" popovertarget="attic" id="attic-btn">Retired cartridges</button></dd></div>
     </dl>
@@ -137,14 +143,18 @@
   <p>© Kartik Arora · <span class="lab">GAME OVER?</span> <a href="#attract">CONTINUE</a> · <span id="gen"></span></p>
 </footer>
 
+<div id="secret-toast" class="secret-toast" role="status" aria-live="polite" hidden></div>
+
 <div id="help" popover class="pop" aria-labelledby="help-h">
   <h2 id="help-h" class="lab">HOW TO PLAY</h2>
   <ul class="help-list">
-    <li><kbd>ARROWS</kbd> or <kbd>WASD</kbd> move the cursor</li>
+    <li><kbd>ARROWS</kbd> or <kbd>WASD</kbd> move the cursor; plug in a gamepad for Player 2</li>
     <li><kbd>ENTER</kbd> opens a cartridge, <kbd>ESC</kbd> backs out</li>
     <li><kbd>/</kbd> jumps to FIND, <kbd>R</kbd> picks a random cartridge</li>
+    <li>Click or tap the hero to drop another ant, or switch to HEX mode</li>
     <li>Every cartridge has its own link. Share the URL.</li>
     <li>Sound is off until you turn it on. Nothing is stored.</li>
+    <li>Psst: try typing <kbd>HEX</kbd>, <kbd>ANT</kbd>, or a classic arcade code.</li>
   </ul>
   <button type="button" class="btn btn-sm" popovertarget="help" popovertargetaction="hide">GOT IT</button>
 </div>
@@ -155,6 +165,20 @@
   <ul class="attic-list" id="attic-list"></ul>
   <button type="button" class="btn btn-sm" popovertarget="attic" popovertargetaction="hide">CLOSE</button>
 </div>
+
+<dialog id="secret-crt" class="detail secret-crt" aria-labelledby="crt-h">
+  <div class="d-screen">
+    <div class="d-bar">
+      <span class="lab" id="crt-h">SECRET CARTRIDGE · CRT TEST</span>
+      <div class="crt-bar-btns">
+        <button type="button" class="btn btn-sm" id="crt-fs" hidden>FULLSCREEN</button>
+        <button type="button" class="btn btn-sm" id="crt-close">ESC · BACK</button>
+      </div>
+    </div>
+    <canvas class="crt-test-canvas" id="crt-canvas" width="640" height="360" role="img" aria-label="Retro SMPTE phosphor calibration bars and live oscilloscope wave"></canvas>
+    <p class="crt-caption">REGISTER A PHOSPHOR CALIBRATION · 0 TRACKERS · 100% CANVAS</p>
+  </div>
+</dialog>
 
 <dialog id="detail" class="detail" aria-labelledby="d-title">
   <div class="d-screen">

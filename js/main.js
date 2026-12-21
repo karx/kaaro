@@ -1,4 +1,9 @@
-import { buildShelves, filterCards, timeline, STATUS_LABEL, ERAS, yearOf, eraOf } from './catalog.js';
+import { buildShelves, filterCards, timeline, STATUS_LABEL, ERAS, yearOf } from './catalog.js';
+import { createGamepadMapper } from './ant-core.js';
+import { createSoundEngine } from './sound.js';
+import { mountAntHero } from './ant-hero.js';
+import { mountFeaturedPreviews, supportsOffscreenWorker } from './previews.js';
+import { mountSecrets } from './secrets.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -43,20 +48,12 @@ $('#hi').textContent = pad(hiScore, 6);
 $('#gen').textContent = `DATA ${data.generated}`;
 
 // ── sound (off by default; nothing stored) ───────────────────────────
-let audio = null; let soundOn = false;
-function bleep(freq = 660, ms = 70, type = 'square') {
-  if (!soundOn || !audio) return;
-  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
-  o.type = type; o.frequency.setValueAtTime(freq, t);
-  g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
-  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + ms / 1000 + 0.02);
-}
+const sound = createSoundEngine();
+const bleep = (freq, ms, type) => sound.bleep(freq, ms, type);
 $('#sound').addEventListener('click', (e) => {
-  soundOn = !soundOn;
-  if (soundOn && !audio) audio = new (window.AudioContext || window.webkitAudioContext)();
-  $('#sound-state').textContent = soundOn ? 'ON' : 'OFF';
-  e.currentTarget.setAttribute('aria-pressed', String(soundOn));
-  bleep(880, 90);
+  const on = sound.toggle();
+  $('#sound-state').textContent = on ? 'ON' : 'OFF';
+  e.currentTarget.setAttribute('aria-pressed', String(on));
 });
 
 // ── pixel icon: deterministic 7x7 mirrored sprite from the name ──────
@@ -80,7 +77,6 @@ function icon(name, cls = 'icon') {
   fillIcon(svg, name); return svg;
 }
 
-
 /** A published install line (e.g. `npx kaaro-sessions`), copyable. Never invent these: only render p.install from the catalog. */
 function copyInstall(cmd, { compact } = {}) {
   const status = h('span', { class: 'install-status', 'aria-live': 'polite' }, '');
@@ -102,10 +98,16 @@ function cartButton(card, { i = 0, ctx, rank = 0, title } = {}) {
   const m = card.members[i];
   const st = card.kind === 'bundle' && !rank ? card.status : m.status;
   const name = title || card.title;
+  const preview = rank
+    ? h('canvas', { class: 'cart-preview', width: 120, height: 56, 'aria-hidden': 'true', 'data-sketch': m.name })
+    : null;
+  const top = rank
+    ? h('span', { class: 'cart-top' }, icon(m.name), preview)
+    : icon(card.title);
   return h('button', { type: 'button', class: `cart is-${st}`, tabindex: '-1', 'data-id': card.id, 'data-i': i,
     onclick: (e) => openDetail(card, i, ctx(), e.currentTarget) },
     rank ? h('span', { class: 'rank' }, ['1ST', '2ND', '3RD', '4TH', '5TH', '6TH'][rank - 1]) : null,
-    icon(rank ? m.name : card.title),
+    top,
     h('span', { class: 'cart-name' }, name),
     h('span', { class: 'cart-manual' }, rank ? m.manual : card.manual),
     h('span', { class: 'cart-meta' },
@@ -121,6 +123,7 @@ const featCtx = featured.map((f) => f.card);
 featured.forEach((f, k) => fl.append(h('li', { class: 'cart-wrap' },
   cartButton(f.card, { i: f.index, ctx: () => featCtx, rank: k + 1, title: f.project.name }),
   f.project.install ? copyInstall(f.project.install, { compact: true }) : null)));
+const previewCaps = mountFeaturedPreviews(fl, { reduced });
 
 // ── cabinets ─────────────────────────────────────────────────────────
 const state = { cab: 'all', status: 'all', era: 'all', q: '' };
@@ -174,7 +177,8 @@ function renderShelf(animate) {
 }
 async function pickCabinet(id, fromClick) {
   state.cab = state.cab === id && fromClick ? 'all' : id;
-  bleep(state.cab === 'all' ? 420 : 880, 70);
+  if (state.cab === 'all') bleep(420, 70);
+  else sound.cabinetMotif(state.cab);
   await renderShelf(true);
   setHash(state.cab === 'all' ? '' : `#/cabinet/${state.cab}`);
   if (fromClick) $('#shelf').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
@@ -196,25 +200,45 @@ for (const { year, projects } of timeline(onShelf)) {
 
 // ── power-ups: live feature detection, honestly reported ─────────────
 const supports = (q) => { try { return CSS.supports(q); } catch { return false; } };
+const hasWebShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+const hasGamepad = typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function';
 const powers = [
   ['VIEW TRANSITIONS', !!document.startViewTransition, 'cartridges morph into the title screen'],
   ['SCROLL-DRIVEN ANIMATION', supports('animation-timeline: view()'), 'sections power on as you scroll; the HUD bar is your level progress'],
   ['CONTAINER QUERIES', supports('container-type: inline-size'), 'cartridges grow a manual when they have room'],
   [':HAS() SELECTOR', supports('selector(:has(a))'), 'the chips, the CRT pause, the cabinet glow'],
   ['POPOVER', typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype, 'the help card and the attic'],
-  ['DIALOG', typeof HTMLDialogElement === 'function', 'the title screen, with real focus handling'],
-  ['CANVAS 2D', !!document.createElement('canvas').getContext, 'the ant in the background'],
-  ['WEB AUDIO', !!(window.AudioContext || window.webkitAudioContext), 'square-wave bleeps, opt-in'],
-  ['CLIPBOARD', !!(navigator.clipboard && navigator.clipboard.writeText), 'COPY LINK on every cartridge'],
+  ['DIALOG', typeof HTMLDialogElement === 'function', 'the title screen and secret CRT test screen'],
+  ['WEBGPU', false, 'probing adapter; Canvas 2D fallback ready', 'pw-webgpu'],
+  ['CANVAS 2D', !!document.createElement('canvas').getContext, 'the playable ant and cartridge previews'],
+  ['OFFSCREEN WORKER', previewCaps.offscreen || supportsOffscreenWorker(), 'HI-SCORES sketches run off the main thread'],
+  ['GAMEPAD API', hasGamepad, 'Player 2 ready — plug in a controller', 'pw-gamepad'],
+  ['WEB AUDIO', sound.hasWebAudio(), 'cabinet motifs, coin chimes & panned ant ticks, opt-in'],
+  ['WEB SHARE', hasWebShare, 'native share sheet on every cartridge (clipboard fallback)'],
+  ['CLIPBOARD', !!(navigator.clipboard && navigator.clipboard.writeText), 'COPY LINK and install commands on cartridges'],
 ];
 const pl = $('#powers');
-for (const [name, ok, what] of powers) pl.append(h('li', { class: ok ? 'on' : 'off' }, h('span', { class: 'pw-mark', 'aria-hidden': 'true' }, ok ? '■' : '□'), h('span', { class: 'pw-name' }, name), h('span', { class: 'pw-what' }, ok ? what : 'not here; the page works without it')));
+for (const [name, ok, what, id] of powers) {
+  pl.append(h('li', { class: ok ? 'on' : 'off', id: id || null },
+    h('span', { class: 'pw-mark', 'aria-hidden': 'true' }, ok ? '■' : '□'),
+    h('span', { class: 'pw-name' }, name),
+    h('span', { class: 'pw-what' }, ok ? what : (id === 'pw-webgpu' ? what : 'not here; the page works without it'))));
+}
+function setPowerRow(id, ok, what) {
+  const row = document.getElementById(id);
+  if (!row) return;
+  row.className = ok ? 'on' : 'off';
+  const mark = row.querySelector('.pw-mark');
+  const txt = row.querySelector('.pw-what');
+  if (mark) mark.textContent = ok ? '■' : '□';
+  if (txt) txt.textContent = what;
+}
 
 // ── the attic (archive tier) ─────────────────────────────────────────
 const al = $('#attic-list');
 for (const p of archive) al.append(h('li', {}, h('span', { class: 'cart-name' }, p.name), h('span', {}, p.manual), p.repo ? h('a', { href: p.repo, target: '_blank', rel: 'noopener' }, 'SOURCE') : null));
 
-// ── arrow / WASD navigation (roving tabindex per [data-nav] list) ────
+// ── arrow / WASD / Gamepad navigation (roving tabindex per [data-nav] list) ──
 function tilesOf(list) { return $$('.cart', list); }
 function setRoving(list, focusEl) {
   const t = tilesOf(list); t.forEach((b) => b.setAttribute('tabindex', '-1'));
@@ -239,10 +263,27 @@ function neighbour(tiles, cur, dir) {
     .sort((a, b) => Math.abs(a.getBoundingClientRect().left + a.offsetWidth / 2 - cx) - Math.abs(b.getBoundingClientRect().left + b.offsetWidth / 2 - cx))[0];
 }
 const navOrder = () => [fl, cl, $('#grid'), yl];
+function moveCursor(dir, fromEl) {
+  const b = (fromEl && fromEl.closest && fromEl.closest('.cart')) || tilesOf(fl)[0];
+  if (!b) return;
+  const list = b.closest('[data-nav]');
+  const tiles = tilesOf(list);
+  let next = neighbour(tiles, b, dir);
+  const order = navOrder();
+  const li = order.indexOf(list);
+  if (!next && dir === 'd') for (let k = li + 1; k < order.length && !next; k++) next = tilesOf(order[k])[0];
+  if (!next && dir === 'u') for (let k = li - 1; k >= 0 && !next; k--) next = tilesOf(order[k]).slice(-1)[0];
+  if (next) {
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth' });
+    bleep(740, 35);
+  }
+}
+
 document.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
   const typing = e.target.closest && e.target.closest('input, textarea, [contenteditable]');
-  if (!typing && !$('#detail').open) {
+  if (!typing && !$('#detail').open && !$('#secret-crt').open) {
     if (e.key === '/') { e.preventDefault(); $('#q').focus(); $('#shelf').scrollIntoView({ block: 'start', behavior: reduced.matches ? 'auto' : 'smooth' }); return; }
     if (e.key === '?') { e.preventDefault(); $('#help').togglePopover?.(); return; }
     if ((e.key === 'r' || e.key === 'R') && !(e.target.closest && e.target.closest('.cart'))) { e.preventDefault(); randomGame(); return; }
@@ -250,19 +291,81 @@ document.addEventListener('keydown', (e) => {
   const b = e.target.closest && e.target.closest('.cart'); if (!b) return;
   if (e.key === 'r' || e.key === 'R') { e.preventDefault(); randomGame(); return; }
   const dir = KEYDIR[e.key]; if (!dir) return;
-  const list = b.closest('[data-nav]'); const tiles = tilesOf(list);
-  let next = neighbour(tiles, b, dir);
-  const order = navOrder(); const li = order.indexOf(list);
-  if (!next && dir === 'd') for (let k = li + 1; k < order.length && !next; k++) next = tilesOf(order[k])[0];
-  if (!next && dir === 'u') for (let k = li - 1; k >= 0 && !next; k--) next = tilesOf(order[k]).slice(-1)[0];
   e.preventDefault();
-  if (next) { next.focus({ preventScroll: true }); next.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth' }); bleep(740, 35); }
+  moveCursor(dir, b);
 });
+
 function randomGame() {
   const pub = cards.filter((c) => !c.private);
   const c = pub[Math.floor(Math.random() * pub.length)];
   bleep(1200, 40); setTimeout(() => bleep(1500, 60), 50);
   openDetail(c, 0, cards, document.activeElement);
+}
+
+// ── Gamepad as Player 2 ──────────────────────────────────────────────
+if (hasGamepad) {
+  const mapper = createGamepadMapper();
+  const p2Badge = $('#p2-badge');
+  let gpRaf = 0;
+  let activePad = false;
+
+  function activeGamepads() {
+    try { return [...(navigator.getGamepads() || [])].filter(Boolean); }
+    catch { return []; }
+  }
+  function updateP2(connected, padId) {
+    if (connected === activePad) return;
+    activePad = connected;
+    if (p2Badge) p2Badge.hidden = !connected;
+    setPowerRow('pw-gamepad', true, connected
+      ? `PLAYER 2 CONNECTED (${String(padId || 'gamepad').slice(0, 28)})`
+      : 'Player 2 ready — plug in a controller');
+    if (connected) sound.coinArpeggio();
+  }
+  function pollGamepad(now) {
+    const pads = activeGamepads();
+    if (!pads.length) {
+      updateP2(false);
+      gpRaf = 0;
+      return;
+    }
+    const gp = pads[0];
+    updateP2(true, gp.id);
+    const actions = mapper(gp, now);
+    for (const act of actions) {
+      if ($('#secret-crt').open) {
+        if (act === 'back') $('#secret-crt').close();
+        continue;
+      }
+      if (dlg.open) {
+        if (act === 'l') step(-1);
+        else if (act === 'r') step(1);
+        else if (act === 'back') dlg.close();
+        else if (act === 'confirm') {
+          const el = document.activeElement;
+          if (el && dlg.contains(el) && el.click) el.click();
+        }
+        continue;
+      }
+      if (act === 'u' || act === 'd' || act === 'l' || act === 'r') {
+        moveCursor(act, document.activeElement);
+      } else if (act === 'confirm') {
+        const el = document.activeElement && document.activeElement.closest && document.activeElement.closest('.cart, .btn');
+        if (el) el.click();
+      } else if (act === 'start') {
+        $('#start').click();
+      }
+    }
+    gpRaf = requestAnimationFrame(pollGamepad);
+  }
+  window.addEventListener('gamepadconnected', (e) => {
+    updateP2(true, e.gamepad && e.gamepad.id);
+    if (!gpRaf) gpRaf = requestAnimationFrame(pollGamepad);
+  });
+  window.addEventListener('gamepaddisconnected', () => {
+    if (!activeGamepads().length) updateP2(false);
+  });
+  if (activeGamepads().length) gpRaf = requestAnimationFrame(pollGamepad);
 }
 
 // ── detail dialog (title screen) ─────────────────────────────────────
@@ -324,6 +427,7 @@ function renderDetail() {
   const ml = $('#d-mentions'); ml.replaceChildren();
   for (const x of card.mentions) ml.append(h('li', {}, h('span', { class: 'tag' }, 'NOT ON THE SHELF'), h('b', {}, x.name), h('span', {}, x.note)));
   const only = ctx.length < 2; $('#d-prev').disabled = only; $('#d-next').disabled = only;
+  $('#d-share').textContent = hasWebShare ? 'SHARE LINK' : 'COPY LINK';
 }
 function step(d) {
   const { ctx, card } = cur; if (ctx.length < 2) return;
@@ -335,9 +439,25 @@ $('#d-close').addEventListener('click', () => dlg.close());
 $('#d-prev').addEventListener('click', () => step(-1));
 $('#d-next').addEventListener('click', () => step(1));
 $('#d-share').addEventListener('click', async (e) => {
-  const btn = e.currentTarget; const url = location.href;
-  try { await navigator.clipboard.writeText(url); btn.textContent = 'COPIED!'; } catch { btn.textContent = 'COPY FAILED'; }
-  bleep(1320, 60); setTimeout(() => { btn.textContent = 'COPY LINK'; }, 1600);
+  const btn = e.currentTarget;
+  const url = location.href;
+  const label = hasWebShare ? 'SHARE LINK' : 'COPY LINK';
+  const title = cur.card ? `kaaro — ${cur.card.title}` : document.title;
+  if (hasWebShare) {
+    try {
+      await navigator.share({ title, url });
+      btn.textContent = 'SHARED!';
+      bleep(1320, 60);
+      setTimeout(() => { btn.textContent = label; }, 1600);
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  try { await navigator.clipboard.writeText(url); btn.textContent = 'COPIED!'; }
+  catch { btn.textContent = 'COPY FAILED'; }
+  bleep(1320, 60);
+  setTimeout(() => { btn.textContent = label; }, 1600);
 });
 dlg.addEventListener('close', () => {
   setHash(state.cab === 'all' ? '' : `#/cabinet/${state.cab}`);
@@ -377,7 +497,8 @@ addEventListener('hashchange', route);
 // ── attract mode ─────────────────────────────────────────────────────
 let credits = 0;
 $('#coin').addEventListener('click', () => {
-  credits = Math.min(99, credits + 1); bleep(1320, 60); setTimeout(() => bleep(1760, 90), 70);
+  credits = Math.min(99, credits + 1);
+  sound.coinArpeggio();
   $('#insert-label').textContent = credits > 1 ? `CREDITS ${pad(credits, 2)}. IT WAS FREE ANYWAY.` : 'CREDIT 01. IT\'S THE WEB, IT\'S FREE.';
 });
 $('#start').addEventListener('click', () => {
@@ -389,34 +510,38 @@ const lines = ['SELECT YOUR CABINET', `${cabinets.length} CABINETS · ${cards.le
 let li = 0; const line = $('#attract-line');
 if (!reduced.matches) setInterval(() => { li = (li + 1) % lines.length; line.textContent = lines[li]; }, 3600);
 
-// ── Langton's ant: the hero background, a nod to computational art ───
-(function ant() {
-  const cv = $('#ant'); const ctx = cv.getContext && cv.getContext('2d'); if (!ctx) return;
-  const CELL = 6; let W = 0, H = 0, grid, x, y, dir = 0, steps = 0, running = false, raf = 0;
-  const stepEl = $('#ant-step');
-  function reset() {
-    const r = cv.getBoundingClientRect(); const dpr = Math.min(2, devicePixelRatio || 1);
-    W = Math.max(1, Math.floor(r.width / CELL)); H = Math.max(1, Math.floor(r.height / CELL));
-    cv.width = W * CELL * dpr; cv.height = H * CELL * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    grid = new Uint8Array(W * H); x = W >> 1; y = H >> 1; dir = 0; steps = 0; ctx.clearRect(0, 0, W * CELL, H * CELL);
-  }
-  function tick(n) {
-    for (let k = 0; k < n; k++) {
-      const idx = y * W + x; const on = grid[idx];
-      dir = (dir + (on ? 3 : 1)) & 3; grid[idx] = on ^ 1;
-      ctx.fillStyle = on ? '#000' : 'rgba(255,170,0,0.16)'; ctx.fillRect(x * CELL, y * CELL, CELL - 1, CELL - 1);
-      x = (x + [0, 1, 0, -1][dir] + W) % W; y = (y + [-1, 0, 1, 0][dir] + H) % H; steps++;
+// ── Playable Langton's ant (WebGPU phosphor primary, Canvas 2D fallback) ──
+const antHero = mountAntHero({
+  canvas: $('#ant'),
+  section: $('#attract'),
+  stepEl: $('#ant-step'),
+  countEl: $('#ant-count'),
+  modeBtn: $('#ant-mode'),
+  insertBtn: $('#ant-insert'),
+  resetBtn: $('#ant-reset'),
+  engineEl: $('#ant-engine'),
+  reduced,
+  sound,
+  onBackend(kind) {
+    if (kind === 'webgpu') {
+      setPowerRow('pw-webgpu', true, 'phosphor Langton\'s ant compute shader active');
+    } else {
+      setPowerRow('pw-webgpu', false, 'not available here; Canvas 2D fallback running');
     }
-    ctx.fillStyle = 'rgba(0,255,136,0.7)'; ctx.fillRect(x * CELL, y * CELL, CELL - 1, CELL - 1);
-    stepEl.textContent = pad(steps, 5);
-  }
-  function loop() { tick(24); if (steps > 30000) reset(); raf = running ? requestAnimationFrame(loop) : 0; }
-  reset();
-  if (reduced.matches) { tick(11000); return; } // a still frame: the ant has just started building its highway
-  new IntersectionObserver(([e]) => { running = e.isIntersecting && !document.hidden; if (running && !raf) raf = requestAnimationFrame(loop); }).observe(cv);
-  document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running && !raf) raf = requestAnimationFrame(loop); });
-  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(reset, 200); });
-})();
+  },
+});
+
+// ── Hidden secret cartridges ─────────────────────────────────────────
+mountSecrets({
+  antHero,
+  sound,
+  reduced,
+  toastEl: $('#secret-toast'),
+  crtDialog: $('#secret-crt'),
+  crtCanvas: $('#crt-canvas'),
+  crtCloseBtn: $('#crt-close'),
+  crtFsBtn: $('#crt-fs'),
+});
 
 renderShelf(false);
 route();
