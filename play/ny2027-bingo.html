@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>NY 2027 Predictions Bingo // P1 Kartik vs P2 Arshi</title>
+<style>
+/*
+ * kaaroDesign Register A (karx/kaaroSessions experience/design-tokens.mjs, plus the
+ * kaaroTaken additions --k-dim-text, --k-border-strong, --k-accent-ink, --k-accent-tint).
+ * Colour is grammar: orange = the one action, amber = labels, yellow = data,
+ * cyan = focus/selected, green = positive/locked, red = destructive.
+ */
+:root {
+  --k-bg: #000000;
+  --k-panel: #080800;
+  --k-card: #101008;
+  --k-border: #1e1e00;
+  --k-border-strong: #3a3a14;
+  --k-accent: #ff6600;
+  --k-accent-ink: #000000;
+  --k-accent-tint: rgba(255, 102, 0, 0.12);
+  --k-label: #ffaa00;
+  --k-data: #e8e000;
+  --k-select: #00cccc;
+  --k-geo: #00ff88;
+  --k-dim: #445544;
+  --k-dim-text: #7d8a76;
+  --k-body: #ccccaa;
+  --k-err: #ff5555;
+  --k-geo-tint: rgba(0, 255, 136, 0.10);
+  --k-select-tint: rgba(0, 204, 204, 0.10);
+
+  --k-font: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Courier New", monospace;
+  --k-fs-xs: 11px; --k-fs-sm: 13px; --k-fs-md: 14px; --k-fs-lg: 16px; --k-fs-xl: 20px; --k-fs-2xl: 28px;
+  --k-track-caps: 0.12em;
+  --k-s1: 4px; --k-s2: 8px; --k-s3: 12px; --k-s4: 16px; --k-s5: 20px; --k-s6: 24px; --k-s8: 32px; --k-s10: 40px; --k-s12: 48px;
+  --k-tap: 44px; --k-hud: 48px;
+  --k-max: 1240px;
+  --k-fast: 150ms;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; border-radius: 0 !important; }
+html { background: var(--k-bg); }
+body {
+  margin: 0;
+  background: var(--k-bg);
+  color: var(--k-body);
+  font: 400 var(--k-fs-md)/1.45 var(--k-font);
+  /* static CRT scanlines, very faint, decorative only */
+  background-image: repeating-linear-gradient(to bottom, rgba(204, 204, 170, 0.025) 0 1px, transparent 1px 4px);
+}
+.print-text { display: none; }
+.topbar { padding-top: 0; padding-bottom: 0; }
+.topbar-print { margin: var(--k-s1) 0; min-height: var(--k-tap); }
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:where(button, a, input, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--k-select); outline-offset: 2px; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex; align-items: center; gap: var(--k-s4); flex-wrap: wrap;
+  min-height: 36px; padding: var(--k-s1) var(--k-s4);
+  background: var(--k-panel); border-bottom: 1px solid var(--k-border);
+  font-size: var(--k-fs-xs); letter-spacing: var(--k-track-caps); text-transform: uppercase;
+}
+.topbar .brand { color: var(--k-accent); font-weight: 700; }
+.topbar .crumb { color: var(--k-label); }
+.topbar .spacer { flex: 1; }
+.topbar .saved { color: var(--k-dim-text); letter-spacing: 0.08em; }
+
+main { max-width: var(--k-max); margin: 0 auto; padding: var(--k-s6) var(--k-s4) var(--k-s12); display: grid; gap: var(--k-s6); }
+
+.eyebrow { margin: 0; font-size: var(--k-fs-xs); letter-spacing: var(--k-track-caps); text-transform: uppercase; color: var(--k-label); }
+
+/* ---------- marquee / scoreboard ---------- */
+.marquee { border: 1px solid var(--k-border-strong); background: var(--k-panel); padding: var(--k-s4) var(--k-s5); display: grid; gap: var(--k-s3); }
+.marquee h1 { margin: 0; font-size: clamp(20px, 3.2vw, var(--k-fs-2xl)); line-height: 1.2; color: var(--k-body); font-weight: 700; letter-spacing: 0.02em; text-wrap: balance; }
+.marquee h1 .yr { color: var(--k-data); }
+.marquee .lede { margin: 0; color: var(--k-dim-text); max-width: 72ch; }
+.scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; border: 1px solid var(--k-border); background: var(--k-bg); }
+.score { display: grid; gap: var(--k-s1); padding: var(--k-s3) var(--k-s4); align-content: center; }
+.score.p2 { text-align: right; justify-items: end; }
+.score .who { font-size: var(--k-fs-xs); letter-spacing: var(--k-track-caps); text-transform: uppercase; color: var(--k-label); }
+.score .num { font-size: var(--k-fs-2xl); line-height: 1; color: var(--k-data); font-variant-numeric: tabular-nums; }
+.score .num small { font-size: var(--k-fs-md); color: var(--k-dim-text); }
+.score .state { font-size: var(--k-fs-xs); letter-spacing: var(--k-track-caps); text-transform: uppercase; color: var(--k-dim-text); }
+.score .state[data-locked="true"] { color: var(--k-geo); }
+.versus { display: grid; place-items: center; gap: var(--k-s1); padding: var(--k-s3) var(--k-s5); border-left: 1px solid var(--k-border); border-right: 1px solid var(--k-border); background: var(--k-card); text-align: center; }
+.versus .vs { font-size: var(--k-fs-xs); letter-spacing: var(--k-track-caps); color: var(--k-label); }
+.versus .m { font-size: var(--k-fs-2xl); line-height: 1; color: var(--k-geo); font-variant-numeric: tabular-nums; }
+.versus .ml { font-size: var(--k-fs-xs); letter-spacing: var(--k-track-caps); text-transform: uppercase; color: var(--k-dim-text); }
+
+/* ---------- panels ---------- */
+.panel { border: 1px solid var(--k-border-strong); background: var(--k-panel); }
+.panel-head { display: flex; align-items: center; gap: var(--k-s3); flex-wrap: wrap; padding: var(--k-s2) var(--k-s4); min-height: var(--k-s12); border-bottom: 1px solid var(--k-border); background: var(--k-card); }
+.panel-head h2 { margin: 0; font-size: var(--k-fs-xs); letter-spacing: var(--k-track-caps); text-transform: uppercase; color: var(--k-label); font-weight: 700; }
+.panel-head .spacer { flex: 1; }
+.panel-body { padding: var(--k-s4); display: grid; gap: var(--k-s4); }
+
+.badge { display: inline-flex; align-items: center; gap: var(--k-s1); padding: 2px var(--k-s2); border: 1px solid var(--k-border-strong); font-size: var(--k-fs-xs); letter-spacing: var(--k-track-caps); text-transform: uppercase; color: var(--k-dim-text); white-space: nowrap; }
+.badge[data-locked="true"] { color: var(--k-geo); border-color: var(--k-geo); }
+
+/* ---------- buttons ---------- */
+button { font: 700 var(--k-fs-sm)/1 var(--k-font); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; border-radius: 0; }
+.btn {
+  min-height: var(--k-tap); min-width: var(--k-tap); padding: 0 var(--k-s4);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--k-s2);
+  background: var(--k-card); color: var(--k-body); border: 1px solid var(--k-border-strong);
+  /* no colour transition: a disabled-to-enabled fade would dip primary-button text below 4.5:1 mid-way */
+}
+.btn:hover { color: var(--k-accent); border-color: var(--k-accent); }
+.btn-primary { background: var(--k-accent); border-color: var(--k-accent); color: var(--k-accent-ink); }
+.btn-primary:hover { background: var(--k-accent); color: var(--k-accent-ink); border-color: var(--k-body); }
+.btn-primary[disabled] { background: var(--k-card); border-color: var(--k-border-strong); color: var(--k-dim-text); cursor: not-allowed; }
+.btn-primary[disabled]:hover { border-color: var(--k-border-strong); color: var(--k-dim-text); }
+.btn-danger { color: var(--k-err); }
+.btn-danger:hover { color: var(--k-err); border-color: var(--k-err); }
+.btn[aria-pressed="true"] { color: var(--k-select); border-color: var(--k-select); background: var(--k-select-tint); box-shadow: inset 0 -2px 0 var(--k-select); }
+.btn[aria-pressed="true"]:hover { color: var(--k-select); border-color: var(--k-select); }
+.btn[hidden], [hidden] { display: none !important; }
+
+/* ---------- tally ---------- */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--k-s2); margin: 0; }
+.stat { border: 1px solid var(--k-border); background: var(--k-bg); padding: var(--k-s2) var(--k-s3); display: grid; gap: var(--k-s1); }
+.stat dt { font-size: var(--k-fs-xs); letter-spacing: var(--k-track-caps); text-transform: uppercase; color: var(--k-label); }
+.stat dd { margin: 0; font-size: var(--k-fs-xl); line-height: 1.1; color: var(--k-data); font-variant-numeric: tabular-nums; }
+.stat dd small { font-size: var(--k-fs-sm); color: var(--k-dim-text); }
+.stat.matches dd { color: var(--k-geo); }
+
+.strip-wrap { display: grid; gap: var(--k-s2); }
+.strip-label { display: flex; justify-content: space-between; gap: var(--k-s2); flex-wrap: wrap; }
+.strip { display: flex; gap: 2px; height: 28px; background: var(--k-bg); border: 1px solid var(--k-border); padding: 2px; }
+.strip .seg { flex: 0 0 auto; min-width: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; font-size: var(--k-fs-xs); font-variant-numeric: tabular-nums; border: 1px solid; transition: width var(--k-fast); }
+.strip .seg[data-k="matched"] { color: var(--k-geo); border-color: var(--k-geo); background: var(--k-geo-tint); border-left-width: 3px; }
+.strip .seg[data-k="kartik"] { color: var(--k-data); border-color: var(--k-data); background: rgba(232, 224, 0, 0.08); }
+.strip .seg[data-k="arshi"] { color: var(--k-label); border-color: var(--k-label); background: rgba(255, 170, 0, 0.08); }
+.strip .seg[data-k="open"] { color: var(--k-dim-text); border-color: var(--k-dim); background: transparent; border-style: dashed; }
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--k-s2) var(--k-s4); font-size: var(--k-fs-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--k-body); }
+.legend li { display: inline-flex; align-items: center; gap: var(--k-s2); }
+.legend .sw { width: 12px; height: 12px; border: 1px solid; display: inline-block; }
+.legend .sw[data-k="matched"] { border-color: var(--k-geo); background: var(--k-geo-tint); border-left-width: 3px; }
+.legend .sw[data-k="kartik"] { border-color: var(--k-data); background: rgba(232, 224, 0, 0.08); }
+.legend .sw[data-k="arshi"] { border-color: var(--k-label); background: rgba(255, 170, 0, 0.08); }
+.legend .sw[data-k="open"] { border-color: var(--k-dim); border-style: dashed; }
+.legend .sw.mirror { border-color: var(--k-geo); background: var(--k-geo-tint); box-shadow: inset 0 0 0 2px var(--k-bg), inset 0 0 0 3px var(--k-geo); }
+.legend .sw.cross { border-color: var(--k-geo); border-style: dashed; }
+
+.match-list-wrap { display: grid; gap: var(--k-s2); }
+.match-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--k-s1); }
+.match-list li { display: grid; grid-template-columns: auto 1fr auto; gap: var(--k-s3); align-items: baseline; padding: var(--k-s2) var(--k-s3); border: 1px solid var(--k-border); border-left: 3px solid var(--k-geo); background: var(--k-bg); }
+.match-list .kind { font-size: var(--k-fs-xs); letter-spacing: var(--k-track-caps); text-transform: uppercase; color: var(--k-geo); }
+.match-list .txt { color: var(--k-body); overflow-wrap: anywhere; }
+.match-list .where { font-size: var(--k-fs-xs); color: var(--k-dim-text); white-space: nowrap; }
+.empty-note { margin: 0; color: var(--k-dim-text); }
+.hint { margin: 0; font-size: var(--k-fs-sm); color: var(--k-dim-text); }
+
+/* ---------- cards ---------- */
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--k-s6); align-items: start; }
+.card-panel[data-locked="true"] { border-color: var(--k-geo); }
+.card-panel[data-locked="true"] .panel-head { border-bottom-color: var(--k-geo); }
+.bingo-letters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--k-s1); }
+.bingo-letters span { text-align: center; font-size: var(--k-fs-lg); font-weight: 700; color: var(--k-label); letter-spacing: var(--k-track-caps); padding: var(--k-s1) 0; border-bottom: 1px solid var(--k-border-strong); }
+.grid { display: grid; gap: var(--k-s1); }
+.grid-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--k-s1); }
+.cell { position: relative; min-height: 88px; background: var(--k-card); border: 1px solid var(--k-border-strong); display: flex; }
+.cell textarea {
+  flex: 1; width: 100%; min-height: 86px; resize: none; border: 0; margin: 0;
+  padding: var(--k-s4) var(--k-s2) var(--k-s4);
+  background: transparent; color: var(--k-body);
+  font: 400 var(--k-fs-sm)/1.3 var(--k-font); text-align: center;
+  overflow: auto; overflow-wrap: anywhere;
+  field-sizing: content;
+}
+.cell textarea::placeholder { color: var(--k-dim-text); opacity: 1; }
+/* editing feel: hover lifts the border to cyan-free neutral strong, focus marks the cell */
+@media (hover: hover) {
+  .cell:not(.free):not([data-match]):hover { border-color: var(--k-dim-text); }
+  .cell[data-match]:hover { background: rgba(0, 255, 136, 0.16); }
+}
+.cell:focus-within { background: var(--k-select-tint); }
+.cell:focus-within .idx { color: var(--k-select); }
+.cell textarea[readonly]:focus-visible { outline-color: var(--k-select); }
+.keys-hint { margin: 0; }
+.cell textarea:focus-visible { outline-offset: -2px; }
+.cell textarea[readonly] { cursor: default; color: var(--k-body); }
+.cell .idx { position: absolute; top: 2px; left: var(--k-s1); font-size: var(--k-fs-xs); line-height: 1; color: var(--k-dim-text); pointer-events: none; font-variant-numeric: tabular-nums; }
+.cell .flag { position: absolute; bottom: 2px; right: var(--k-s1); font-size: 11px; line-height: 1; letter-spacing: 0.08em; color: var(--k-geo); pointer-events: none; }
+.cell[data-match="mirror"] { border: 2px solid var(--k-geo); background: var(--k-geo-tint); box-shadow: inset 0 0 0 2px var(--k-panel), inset 0 0 0 3px var(--k-geo); }
+.cell[data-match="cross"] { border: 2px dashed var(--k-geo); background: var(--k-geo-tint); }
+.cell.free { display: grid; place-items: center; align-content: center; gap: var(--k-s1); background: var(--k-bg); border: 1px solid var(--k-label); text-align: center; }
+.cell.free .free-yr { font-size: var(--k-fs-xl); font-weight: 700; color: var(--k-data); line-height: 1; }
+.cell.free .free-lbl { font-size: var(--k-fs-xs); letter-spacing: var(--k-track-caps); color: var(--k-label); }
+
+/* matches-only view: non-matching cells recede via border, text stays readable */
+.cards.matches-only .cell:not([data-match]):not(.free) { border-style: dotted; border-color: var(--k-border); background: var(--k-bg); }
+.cards.matches-only .cell:not([data-match]):not(.free) textarea { color: var(--k-dim-text); }
+.cards.matches-only .cell.free { border-style: dotted; }
+
+.card-actions { display: flex; align-items: center; gap: var(--k-s2); flex-wrap: wrap; padding-top: var(--k-s1); }
+.card-actions .status { flex: 1; min-width: 160px; font-size: var(--k-fs-sm); color: var(--k-dim-text); }
+.card-actions .status[data-locked="true"] { color: var(--k-geo); }
+.confirm { display: flex; align-items: center; gap: var(--k-s2); flex-wrap: wrap; width: 100%; padding: var(--k-s2) var(--k-s3); border: 1px solid var(--k-err); background: var(--k-bg); }
+.confirm p { margin: 0; flex: 1; min-width: 160px; font-size: var(--k-fs-sm); }
+
+footer.statusbar { max-width: var(--k-max); margin: 0 auto; padding: var(--k-s2) var(--k-s4) var(--k-s6); font-size: var(--k-fs-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--k-dim-text); display: flex; gap: var(--k-s4); flex-wrap: wrap; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  main { padding: var(--k-s4) var(--k-s2) var(--k-s8); }
+  .panel-body { padding: var(--k-s2); }
+  .marquee { padding: var(--k-s3); }
+  .scoreboard { grid-template-columns: 1fr 1fr; }
+  .versus { grid-column: 1 / -1; grid-row: 1; border: 0; border-bottom: 1px solid var(--k-border); grid-auto-flow: column; }
+  .grid, .grid-row, .bingo-letters { gap: 2px; }
+  .cell { min-height: 76px; }
+  .cell textarea { min-height: 74px; padding: var(--k-s4) 2px var(--k-s3); font-size: 12px; }
+  .cell .idx { display: none; }
+  .score .num, .versus .m { font-size: var(--k-fs-xl); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@page { size: landscape; margin: 10mm; }
+@media print {
+  html, body {
+    background: #fff !important; background-image: none !important; color: #000 !important;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  body { font-size: 10pt; }
+  /* strip UI chrome: buttons, toggles, edit affordances, status notes, live region */
+  button, .card-actions, .confirm, .topbar, noscript, #live, .keys-hint, .marquee .eyebrow, .marquee .lede, .marquee .scoreboard, .tally, footer.statusbar { display: none !important; }
+  textarea { display: none !important; }
+  .print-text { display: block; }
+
+  main { max-width: none; padding: 0; gap: 0; display: block; }
+  .marquee { display: block; background: #fff !important; border: 0 !important; border-bottom: 2px solid #ff6600 !important; padding: 0 0 1.5mm; margin: 0 auto 3mm; width: 250mm; max-width: 100%; }
+  .marquee h1 { color: #000 !important; font-size: 14pt; margin: 0; }
+  .marquee h1 .yr { color: #000 !important; }
+
+  /* one card per landscape page, centered, sized to fill the sheet */
+  .cards { display: block !important; }
+  .card-panel {
+    background: #fff !important; color: #000 !important;
+    border: 1px solid #000 !important; border-top: 3px solid #ff6600 !important; box-shadow: none !important;
+    width: 250mm; max-width: 100%; margin: 0 auto;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .card-panel:not(:last-child) { break-after: page; page-break-after: always; }
+  .panel-head { background: #fff !important; border-bottom: 1px solid #000 !important; min-height: 0; padding: 2mm 4mm; }
+  .panel-head h2, .card-title { color: #000 !important; font-size: 12pt; }
+  .badge { color: #000 !important; border-color: #000 !important; }
+  .panel-body { padding: 3mm 4mm 4mm; gap: 2mm; }
+  .bingo-letters { gap: 2mm; }
+  .bingo-letters span { color: #000 !important; border-bottom: 1px solid #000; padding: 0 0 1mm; font-size: 14pt; }
+  .grid-row { gap: 2mm; }
+  .grid { gap: 2mm; }
+  .cell {
+    min-height: 27mm; height: 27mm; background: #fff !important;
+    border: 1px solid #000 !important; box-shadow: none !important;
+    break-inside: avoid; page-break-inside: avoid;
+    align-items: center; justify-content: center; overflow: hidden;
+  }
+  .cell .idx { color: #444; font-size: 8pt; }
+  .cell .flag { color: #000 !important; font-size: 9pt; }
+  .print-text {
+    width: 100%; padding: 4mm 3mm 3.5mm; text-align: center; color: #000;
+    font-size: 12pt; line-height: 1.25; overflow-wrap: anywhere; white-space: pre-wrap;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+  }
+  /* matches stay distinguishable without colour: double frame = mirror, dashed = match elsewhere */
+  .cell[data-match="mirror"] { border: 2px solid #000 !important; box-shadow: inset 0 0 0 1.5px #fff, inset 0 0 0 3px #000 !important; }
+  .cell[data-match="cross"] { border: 2px dashed #000 !important; }
+  .cell.free { border: 2px solid #ff6600 !important; }
+  .cell.free .free-yr { color: #000 !important; font-size: 18pt; }
+  .cell.free .free-lbl { color: #000 !important; }
+  .cards.matches-only .cell:not([data-match]):not(.free) { border-style: dotted !important; }
+  .cards.matches-only .cell:not([data-match]):not(.free) .print-text { color: #444; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="brand">KAARO</span>
+  <span class="crumb">// NY 2027 // PREDICTIONS BINGO</span>
+  <span class="spacer"></span>
+  <span class="saved" id="saved-note">SAVED IN THIS BROWSER ONLY</span>
+  <button type="button" class="btn topbar-print" id="print-btn">Print</button>
+</header>
+
+<main>
+  <section class="marquee" aria-labelledby="title">
+    <p class="eyebrow">2 PLAYERS // 24 PREDICTIONS EACH // 1 FREE SPACE</p>
+    <h1 id="title">New Year <span class="yr">2027</span> predictions bingo</h1>
+    <p class="lede">Type a prediction into each square. Lock your card when you're happy with it. Squares you both predicted light up green: a double frame means the same square on both cards, a dashed frame means the same prediction somewhere else on the other card.</p>
+    <div class="scoreboard" role="group" aria-label="Scoreboard">
+      <div class="score p1">
+        <span class="who">P1 // KARTIK</span>
+        <span class="num"><span id="sb-kartik">0</span><small>/24</small></span>
+        <span class="state" id="sb-kartik-state" data-locked="false">OPEN</span>
+      </div>
+      <div class="versus">
+        <span class="vs">VS</span>
+        <span class="m" id="sb-matches">0</span>
+        <span class="ml">MATCHES</span>
+      </div>
+      <div class="score p2">
+        <span class="who">P2 // ARSHI</span>
+        <span class="num"><span id="sb-arshi">0</span><small>/24</small></span>
+        <span class="state" id="sb-arshi-state" data-locked="false">OPEN</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel tally" aria-labelledby="tally-title">
+    <div class="panel-head">
+      <h2 id="tally-title">MATCH // TALLY</h2>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="matches-only" aria-pressed="false" aria-controls="cards">Matches only</button>
+    </div>
+    <div class="panel-body">
+      <dl class="stats">
+        <div class="stat"><dt>P1 Kartik filled</dt><dd><span id="st-kartik">0</span><small>/24</small></dd></div>
+        <div class="stat"><dt>P2 Arshi filled</dt><dd><span id="st-arshi">0</span><small>/24</small></dd></div>
+        <div class="stat matches"><dt>Shared predictions</dt><dd id="st-matches">0</dd></div>
+        <div class="stat matches"><dt>Same-square mirrors</dt><dd id="st-mirrors">0</dd></div>
+      </dl>
+
+      <div class="strip-wrap">
+        <div class="strip-label"><span class="eyebrow">ALL 48 SQUARES, BY OUTCOME</span></div>
+        <div class="strip" id="strip" role="img" aria-label="Proportional strip of all 48 squares"></div>
+        <ul class="legend" id="legend"></ul>
+      </div>
+
+      <div class="match-list-wrap">
+        <p class="eyebrow" id="match-list-title">MATCHED PREDICTIONS</p>
+        <ul class="match-list" id="match-list" aria-labelledby="match-list-title"></ul>
+        <p class="empty-note" id="match-empty">No matches yet. Matching ignores capital letters and extra spaces.</p>
+      </div>
+      <p class="hint">Legend for squares: <span aria-hidden="true">[=]</span> MIRROR, same square on both cards. <span aria-hidden="true">[~]</span> MATCH, same prediction elsewhere on the other card.</p>
+    </div>
+  </section>
+
+  <p class="hint keys-hint" id="grid-keys-hint">Keyboard: Tab and Shift+Tab move between squares. Alt+Arrow keys jump to the neighbouring square without disturbing the text cursor. Esc leaves a square.</p>
+  <div class="cards" id="cards"></div>
+  <p class="sr-only" id="live" aria-live="polite"></p>
+</main>
+
+<footer class="statusbar">
+  <span>ENTRIES STAY IN THIS BROWSER (LOCALSTORAGE, ONE KEY PER CARD)</span>
+  <span>FREE CENTRE: 2027</span>
+</footer>
+
+<noscript><p style="padding:16px">This bingo card needs JavaScript to save and compare predictions.</p></noscript>
+
+<template id="card-template">
+  <section class="panel card-panel" data-locked="false">
+    <div class="panel-head">
+      <h2 class="card-title"></h2>
+      <span class="spacer"></span>
+      <span class="badge card-count">0/24</span>
+      <span class="badge card-state" data-locked="false">OPEN</span>
+    </div>
+    <div class="panel-body">
+      <div class="bingo-letters" aria-hidden="true"><span>2</span><span>0</span><span>2</span><span>7</span><span>!</span></div>
+      <div class="grid" role="group"></div>
+      <div class="card-actions">
+        <span class="status card-status" data-locked="false">Not locked yet.</span>
+        <button type="button" class="btn btn-danger card-clear">Clear card</button>
+        <button type="button" class="btn card-unlock" hidden>Unlock</button>
+        <button type="button" class="btn btn-primary card-lock">Lock in</button>
+        <div class="confirm" hidden role="group">
+          <p class="confirm-text"></p>
+          <button type="button" class="btn confirm-no">Keep card</button>
+          <button type="button" class="btn btn-danger confirm-yes">Yes, clear</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+(function () {
+  'use strict';
+
+  var PLAYERS = [
+    { id: 'kartik', name: 'Kartik', tag: 'P1 // KARTIK' },
+    { id: 'arshi', name: 'Arshi', tag: 'P2 // ARSHI' }
+  ];
+  var KEY_PREFIX = 'kaaro-ny2027-bingo:';
+  var SIZE = 25;
+  var FREE = 12;
+  var EDITABLE = 24;
+
+  var norm = function (s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); };
+  var rc = function (i) { return 'row ' + (Math.floor(i / 5) + 1) + ' column ' + ((i % 5) + 1); };
+  var square = function (i) { return 'R' + (Math.floor(i / 5) + 1) + 'C' + ((i % 5) + 1); };
+
+  function blankCells() { var a = []; for (var i = 0; i < SIZE; i++) a.push(''); return a; }
+
+  function load(id) {
+    var state = { cells: blankCells(), locked: false };
+    try {
+      var raw = localStorage.getItem(KEY_PREFIX + id);
+      if (!raw) return state;
+      var data = JSON.parse(raw);
+      if (data && Array.isArray(data.cells)) {
+        for (var i = 0; i < SIZE; i++) if (i !== FREE && typeof data.cells[i] === 'string') state.cells[i] = data.cells[i].slice(0, 140);
+      }
+      state.locked = !!(data && data.locked);
+    } catch (e) { /* corrupt or blocked storage: start fresh */ }
+    return state;
+  }
+
+  var storageOk = true;
+  function save(id) {
+    try {
+      localStorage.setItem(KEY_PREFIX + id, JSON.stringify({ v: 1, cells: cards[id].state.cells, locked: cards[id].state.locked, savedAt: new Date().toISOString() }));
+    } catch (e) {
+      storageOk = false;
+      document.getElementById('saved-note').textContent = 'NOT SAVED: BROWSER STORAGE UNAVAILABLE';
+    }
+  }
+
+  var cards = {};
+  var host = document.getElementById('cards');
+  var tpl = document.getElementById('card-template');
+  var live = document.getElementById('live');
+  var matchesOnly = false;
+
+  function announce(msg) { live.textContent = msg; }
+
+  PLAYERS.forEach(function (p) {
+    var node = tpl.content.firstElementChild.cloneNode(true);
+    node.id = 'card-' + p.id;
+    node.dataset.player = p.id;
+    node.setAttribute('aria-labelledby', 'title-' + p.id);
+    var title = node.querySelector('.card-title');
+    title.id = 'title-' + p.id;
+    title.textContent = p.tag + ' // PREDICTIONS';
+
+    var grid = node.querySelector('.grid');
+    grid.setAttribute('role', 'grid');
+    grid.setAttribute('aria-label', p.name + "'s card, 5 by 5");
+    grid.setAttribute('aria-rowcount', '5');
+    grid.setAttribute('aria-colcount', '5');
+    grid.setAttribute('aria-describedby', 'grid-keys-hint');
+    var inputs = [];
+    var flags = [];
+    var rowEl = null;
+    for (var i = 0; i < SIZE; i++) {
+      if (i % 5 === 0) {
+        rowEl = document.createElement('div');
+        rowEl.className = 'grid-row';
+        rowEl.setAttribute('role', 'row');
+        rowEl.setAttribute('aria-rowindex', String(i / 5 + 1));
+        grid.appendChild(rowEl);
+      }
+      if (i === FREE) {
+        var free = document.createElement('div');
+        free.className = 'cell free';
+        free.setAttribute('role', 'gridcell');
+        free.setAttribute('aria-colindex', String((i % 5) + 1));
+        var yr = document.createElement('span'); yr.className = 'free-yr'; yr.textContent = '2027';
+        var fl = document.createElement('span'); fl.className = 'free-lbl'; fl.textContent = 'FREE';
+        var fx = document.createElement('span'); fx.className = 'sr-only'; fx.textContent = ': ' + p.name + ' ' + rc(i) + ', free space';
+        free.appendChild(yr); free.appendChild(document.createTextNode(' ')); free.appendChild(fl); free.appendChild(fx);
+        rowEl.appendChild(free);
+        inputs.push(null); flags.push(null);
+        continue;
+      }
+      var cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.index = String(i);
+      cell.setAttribute('role', 'gridcell');
+      cell.setAttribute('aria-colindex', String((i % 5) + 1));
+      var idx = document.createElement('span');
+      idx.className = 'idx'; idx.textContent = square(i); idx.setAttribute('aria-hidden', 'true');
+      var ta = document.createElement('textarea');
+      ta.id = p.id + '-' + i;
+      ta.rows = 3;
+      ta.maxLength = 140;
+      ta.spellcheck = true;
+      ta.autocomplete = 'off';
+      ta.placeholder = '';
+      ta.setAttribute('aria-label', p.name + ' ' + rc(i));
+      var flag = document.createElement('span');
+      flag.className = 'flag'; flag.setAttribute('aria-hidden', 'true');
+      var pt = document.createElement('div');
+      pt.className = 'print-text'; pt.setAttribute('aria-hidden', 'true');
+      cell.appendChild(idx); cell.appendChild(ta); cell.appendChild(flag); cell.appendChild(pt);
+      rowEl.appendChild(cell);
+      ta.addEventListener('keydown', function (e) { onCellKey(e, p.id); });
+      inputs.push(ta); flags.push(flag);
+    }
+
+    var card = {
+      p: p, node: node, inputs: inputs, flags: flags, state: load(p.id),
+      lockBtn: node.querySelector('.card-lock'),
+      unlockBtn: node.querySelector('.card-unlock'),
+      clearBtn: node.querySelector('.card-clear'),
+      confirm: node.querySelector('.confirm'),
+      confirmText: node.querySelector('.confirm-text'),
+      confirmYes: node.querySelector('.confirm-yes'),
+      confirmNo: node.querySelector('.confirm-no'),
+      status: node.querySelector('.card-status'),
+      badge: node.querySelector('.card-state'),
+      count: node.querySelector('.card-count')
+    };
+    card.lockBtn.setAttribute('aria-label', 'Lock in, ' + p.name + "'s card");
+    card.unlockBtn.setAttribute('aria-label', 'Unlock ' + p.name + "'s card");
+    card.clearBtn.setAttribute('aria-label', 'Clear card, ' + p.name + "'s card");
+    card.confirm.setAttribute('aria-label', 'Confirm clearing ' + p.name + "'s card");
+    cards[p.id] = card;
+    host.appendChild(node);
+
+    inputs.forEach(function (ta, i) {
+      if (!ta) return;
+      ta.value = card.state.cells[i];
+      ta.addEventListener('input', function () {
+        if (card.state.locked) { ta.value = card.state.cells[i]; return; }
+        card.state.cells[i] = ta.value;
+        save(p.id);
+        render();
+      });
+    });
+
+    card.lockBtn.addEventListener('click', function () {
+      if (card.state.locked) return;
+      card.state.locked = true;
+      save(p.id);
+      render();
+      announce(p.name + "'s card locked in.");
+      card.unlockBtn.focus();
+    });
+    card.unlockBtn.addEventListener('click', function () {
+      card.state.locked = false;
+      save(p.id);
+      render();
+      announce(p.name + "'s card unlocked.");
+      card.lockBtn.focus();
+    });
+    card.clearBtn.addEventListener('click', function () {
+      card.confirmText.textContent = 'Clear all ' + filled(card) + ' predictions on ' + p.name + "'s card?";
+      card.confirm.hidden = false;
+      card.confirmNo.focus();
+    });
+    card.confirmNo.addEventListener('click', function () { card.confirm.hidden = true; card.clearBtn.focus(); });
+    card.confirmYes.addEventListener('click', function () {
+      card.state.cells = blankCells();
+      card.inputs.forEach(function (ta) { if (ta) ta.value = ''; });
+      save(p.id);
+      card.confirm.hidden = true;
+      render();
+      announce(p.name + "'s card cleared.");
+      card.clearBtn.focus();
+    });
+  });
+
+  function filled(card) {
+    var n = 0;
+    for (var i = 0; i < SIZE; i++) if (i !== FREE && norm(card.state.cells[i])) n++;
+    return n;
+  }
+
+  function computeMatches() {
+    var a = cards.kartik.state.cells, b = cards.arshi.state.cells;
+    var setA = {}, setB = {};
+    for (var i = 0; i < SIZE; i++) {
+      if (i === FREE) continue;
+      var na = norm(a[i]), nb = norm(b[i]);
+      if (na) (setA[na] = setA[na] || []).push(i);
+      if (nb) (setB[nb] = setB[nb] || []).push(i);
+    }
+    var res = { kartik: [], arshi: [], shared: [], matchedCells: { kartik: 0, arshi: 0 }, mirrors: 0 };
+    for (var k = 0; k < SIZE; k++) { res.kartik.push(null); res.arshi.push(null); }
+    PLAYERS.forEach(function (p) {
+      var mine = p.id === 'kartik' ? a : b;
+      var theirs = p.id === 'kartik' ? b : a;
+      var other = p.id === 'kartik' ? setB : setA;
+      for (var j = 0; j < SIZE; j++) {
+        if (j === FREE) continue;
+        var n = norm(mine[j]);
+        if (!n || !other[n]) continue;
+        var mirror = norm(theirs[j]) === n;
+        res[p.id][j] = mirror ? 'mirror' : 'cross';
+        res.matchedCells[p.id]++;
+      }
+    });
+    Object.keys(setA).forEach(function (n) {
+      if (!setB[n]) return;
+      var mirrorAt = setA[n].filter(function (j) { return norm(b[j]) === n; });
+      res.shared.push({
+        key: n,
+        text: a[setA[n][0]].trim().replace(/\s+/g, ' '),
+        kartik: setA[n], arshi: setB[n],
+        mirror: mirrorAt.length > 0
+      });
+    });
+    res.shared.sort(function (x, y) { return (y.mirror - x.mirror) || Math.min.apply(null, x.kartik) - Math.min.apply(null, y.kartik); });
+    res.mirrors = res.kartik.filter(function (m) { return m === 'mirror'; }).length;
+    return res;
+  }
+
+  function renderCard(card, matchArr) {
+    var locked = card.state.locked;
+    card.node.dataset.locked = String(locked);
+    card.inputs.forEach(function (ta, i) {
+      if (!ta) return;
+      ta.readOnly = locked;
+      if (ta.value !== card.state.cells[i] && document.activeElement !== ta) ta.value = card.state.cells[i];
+      var cell = ta.parentNode;
+      var m = matchArr[i];
+      var base = card.p.name + ' ' + rc(i);
+      if (m) {
+        cell.dataset.match = m;
+        card.flags[i].textContent = m === 'mirror' ? '[=]' : '[~]';
+        ta.setAttribute('aria-label', base + (m === 'mirror' ? ', mirror match' : ', match'));
+      } else {
+        delete cell.dataset.match;
+        card.flags[i].textContent = '';
+        ta.setAttribute('aria-label', base);
+      }
+      if (locked) ta.setAttribute('aria-label', ta.getAttribute('aria-label') + ', locked');
+      cell.querySelector('.print-text').textContent = card.state.cells[i].trim();
+    });
+    card.badge.dataset.locked = String(locked);
+    card.badge.textContent = locked ? 'LOCKED' : 'OPEN';
+    card.status.dataset.locked = String(locked);
+    var f = filled(card);
+    card.count.textContent = f + '/24';
+    card.status.textContent = locked ? 'Locked in. Predictions are read-only.' : (f === EDITABLE ? 'Card full. Ready to lock in.' : 'Not locked yet.');
+    card.lockBtn.disabled = locked;
+    card.lockBtn.textContent = locked ? 'Locked in' : 'Lock in';
+    card.lockBtn.setAttribute('aria-label', (locked ? 'Locked in, ' : 'Lock in, ') + card.p.name + "'s card");
+    card.unlockBtn.hidden = !locked;
+    card.clearBtn.hidden = locked;
+    if (locked) card.confirm.hidden = true;
+  }
+
+  function setText(id, v) { document.getElementById(id).textContent = String(v); }
+
+  function renderStrip(m, fk, fa) {
+    var matched = m.matchedCells.kartik + m.matchedCells.arshi;
+    var segs = [
+      { k: 'matched', n: matched, label: 'Matched squares' },
+      { k: 'kartik', n: fk - m.matchedCells.kartik, label: 'Kartik only' },
+      { k: 'arshi', n: fa - m.matchedCells.arshi, label: 'Arshi only' },
+      { k: 'open', n: 2 * EDITABLE - fk - fa, label: 'Empty' }
+    ];
+    var total = 2 * EDITABLE;
+    var strip = document.getElementById('strip');
+    var legend = document.getElementById('legend');
+    strip.textContent = ''; legend.textContent = '';
+    var parts = [];
+    segs.forEach(function (s) {
+      var li = document.createElement('li');
+      var sw = document.createElement('span'); sw.className = 'sw'; sw.dataset.k = s.k; sw.setAttribute('aria-hidden', 'true');
+      li.appendChild(sw);
+      li.appendChild(document.createTextNode(s.label + ' ' + s.n));
+      legend.appendChild(li);
+      parts.push(s.label.toLowerCase() + ' ' + s.n);
+      if (!s.n) return;
+      var seg = document.createElement('div');
+      seg.className = 'seg'; seg.dataset.k = s.k;
+      seg.style.width = Math.max(5, (s.n / total) * 100) + '%';
+      seg.textContent = String(s.n);
+      seg.title = s.label + ': ' + s.n;
+      strip.appendChild(seg);
+    });
+    [['mirror', '[=] mirror square'], ['cross', '[~] match elsewhere']].forEach(function (x) {
+      var li = document.createElement('li');
+      var sw = document.createElement('span'); sw.className = 'sw ' + x[0]; sw.setAttribute('aria-hidden', 'true');
+      li.appendChild(sw); li.appendChild(document.createTextNode(x[1]));
+      legend.appendChild(li);
+    });
+    strip.setAttribute('aria-label', 'Proportional strip of all 48 squares: ' + parts.join(', '));
+  }
+
+  function renderList(m) {
+    var list = document.getElementById('match-list');
+    list.textContent = '';
+    m.shared.forEach(function (s) {
+      var li = document.createElement('li');
+      var kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = s.mirror ? '[=] Mirror' : '[~] Match';
+      var txt = document.createElement('span'); txt.className = 'txt'; txt.textContent = s.text;
+      var where = document.createElement('span'); where.className = 'where';
+      where.textContent = 'K ' + s.kartik.map(square).join(' ') + ' / A ' + s.arshi.map(square).join(' ');
+      li.appendChild(kind); li.appendChild(txt); li.appendChild(where);
+      list.appendChild(li);
+    });
+    document.getElementById('match-empty').hidden = m.shared.length > 0;
+  }
+
+  var lastTally = null, tallyTimer = null;
+  function announceTally(fk, fa, shared) {
+    var key = fk + '/' + fa + '/' + shared;
+    if (lastTally === null) { lastTally = key; return; }
+    if (key === lastTally) return;
+    lastTally = key;
+    clearTimeout(tallyTimer);
+    tallyTimer = setTimeout(function () {
+      announce('Kartik ' + fk + ' of 24 filled. Arshi ' + fa + ' of 24 filled. ' + shared + (shared === 1 ? ' shared prediction.' : ' shared predictions.'));
+    }, 900);
+  }
+
+  function render() {
+    var m = computeMatches();
+    var fk = filled(cards.kartik), fa = filled(cards.arshi);
+    renderCard(cards.kartik, m.kartik);
+    renderCard(cards.arshi, m.arshi);
+    setText('sb-kartik', fk); setText('sb-arshi', fa); setText('sb-matches', m.shared.length);
+    setText('st-kartik', fk); setText('st-arshi', fa); setText('st-matches', m.shared.length); setText('st-mirrors', m.mirrors);
+    PLAYERS.forEach(function (p) {
+      var el = document.getElementById('sb-' + p.id + '-state');
+      el.dataset.locked = String(cards[p.id].state.locked);
+      el.textContent = cards[p.id].state.locked ? 'LOCKED' : 'OPEN';
+    });
+    announceTally(fk, fa, m.shared.length);
+    renderStrip(m, fk, fa);
+    renderList(m);
+    host.classList.toggle('matches-only', matchesOnly);
+  }
+
+  document.getElementById('matches-only').addEventListener('click', function () {
+    matchesOnly = !matchesOnly;
+    this.setAttribute('aria-pressed', String(matchesOnly));
+    render();
+    announce(matchesOnly ? 'Showing matches only.' : 'Showing all squares.');
+  });
+
+  // Another tab editing the same card: pick up its saved state.
+  window.addEventListener('storage', function (e) {
+    if (!e.key || e.key.indexOf(KEY_PREFIX) !== 0) return;
+    var id = e.key.slice(KEY_PREFIX.length);
+    if (!cards[id]) return;
+    cards[id].state = load(id);
+    cards[id].inputs.forEach(function (ta, i) { if (ta) ta.value = cards[id].state.cells[i]; });
+    render();
+  });
+
+  function onCellKey(e, id) {
+    if (e.key === 'Escape') { e.target.blur(); return; }
+    if (!e.altKey || e.ctrlKey || e.metaKey) return;
+    var d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    var i = Number(e.target.id.split('-')[1]);
+    var j = i + d;
+    if ((d === -1 && i % 5 === 0) || (d === 1 && i % 5 === 4) || j < 0 || j >= SIZE) return;
+    var card = cards[id];
+    if (j === FREE) { j += d; if (j < 0 || j >= SIZE || ((d === -1 || d === 1) && Math.floor(j / 5) !== Math.floor(i / 5))) return; }
+    var next = card.inputs[j];
+    if (next) { next.focus(); var n = next.value.length; try { next.setSelectionRange(n, n); } catch (err) {} }
+  }
+
+  document.getElementById('print-btn').addEventListener('click', function () { window.print(); });
+
+  render();
+})();
+</script>
+</body>
+</html>
